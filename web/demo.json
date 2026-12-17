@@ -1,0 +1,22 @@
+{
+  "selection": {
+    "view": "gap",
+    "x": 437,
+    "y": 352,
+    "w": 344,
+    "h": 165
+  },
+  "question": "How sensitive is projected width to tilt at the selected reference?",
+  "pose": {
+    "station": 142,
+    "anchor": "28",
+    "ribbon": 50,
+    "angle": 0,
+    "slab": 70,
+    "depth": 0,
+    "spacing": 70,
+    "registration": "global",
+    "omit": "none",
+    "renderer": "occupancy"
+  }
+}

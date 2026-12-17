@@ -1,0 +1,235 @@
+{
+  "release": "NE1mfyAZTMGXYMzBg_bhCQ",
+  "views": {
+    "25": {
+      "field": "S25",
+      "crop": [
+        2160,
+        0,
+        1024,
+        960
+      ],
+      "pitch_nm": [
+        7,
+        7
+      ],
+      "image": {
+        "filename": "03_Image_sequence_sorted_Hackathon0025.nxs",
+        "file_sha256": "761e1a605bf9f959c0ef7da6820da1129df5cfc1e711adbf0c96cbed28f5911d",
+        "crop_sha256": "5bc40f9b6cbbc5f6b9f238f6503969ac862f5a09bba3c2046a172e40c0c79940"
+      }
+    },
+    "26": {
+      "field": "S26",
+      "crop": [
+        2160,
+        0,
+        1024,
+        960
+      ],
+      "pitch_nm": [
+        7,
+        7
+      ],
+      "image": {
+        "filename": "03_Image_sequence_sorted_Hackathon0026.nxs",
+        "file_sha256": "ba89657b671ad43338df9cc437f9544cbd1e4897317923a8e344b29e6b286850",
+        "crop_sha256": "5711cbd79090f4465e592ad70e8b8fe2648d18cd59d33a518901b3014a067b22"
+      }
+    },
+    "27": {
+      "field": "S27",
+      "crop": [
+        2160,
+        0,
+        1024,
+        960
+      ],
+      "pitch_nm": [
+        7,
+        7
+      ],
+      "image": {
+        "filename": "03_Image_sequence_sorted_Hackathon0027.nxs",
+        "file_sha256": "b4fd92e5ed84ffc0c9db99a9527630a1f084b1196670b0a7a5890427db4b5040",
+        "crop_sha256": "017e738d3ae807fdd63816e08ad1fce3e8cea626c69c165920a4815202f0891c"
+      }
+    },
+    "28": {
+      "field": "S28",
+      "crop": [
+        2160,
+        0,
+        1024,
+        960
+      ],
+      "pitch_nm": [
+        7,
+        7
+      ],
+      "image": {
+        "filename": "03_Image_sequence_sorted_Hackathon0028.nxs",
+        "file_sha256": "edb49cdee8159a679a41c067742a1db590646cd359d175f1e8e51483d6d95b29",
+        "crop_sha256": "77db084bdfbfb74d8ba6091c2e0302f06fe31462ed4198cf17e9cc6ed0a982f8"
+      }
+    },
+    "29": {
+      "field": "S29",
+      "crop": [
+        2160,
+        0,
+        1024,
+        960
+      ],
+      "pitch_nm": [
+        7,
+        7
+      ],
+      "image": {
+        "filename": "03_Image_sequence_sorted_Hackathon0029.nxs",
+        "file_sha256": "ed6b01152b6679fd3bcb5fdd44640d750c351abad813a667806fe99c18a51a24",
+        "crop_sha256": "34d49406e692ed6f4959213c76729bda9d894b9f724534333ee3c3de8f1341f4"
+      }
+    },
+    "30": {
+      "field": "S30",
+      "crop": [
+        2160,
+        0,
+        1024,
+        960
+      ],
+      "pitch_nm": [
+        7,
+        7
+      ],
+      "image": {
+        "filename": "03_Image_sequence_sorted_Hackathon0030.nxs",
+        "file_sha256": "d81473e7e6977257cfc864eda48142cc7c48e7b5c2107c71cab3379f14e46f03",
+        "crop_sha256": "4fcde7fff881ec3b49b675d303bc372e591baf4ecd8a516a4a8131d94e545367"
+      }
+    },
+    "31": {
+      "field": "S31",
+      "crop": [
+        2160,
+        0,
+        1024,
+        960
+      ],
+      "pitch_nm": [
+        7,
+        7
+      ],
+      "image": {
+        "filename": "03_Image_sequence_sorted_Hackathon0031.nxs",
+        "file_sha256": "07b71890386c32e76ed9606636001b2f8f8da8aa14d94c270c777c842a9428c0",
+        "crop_sha256": "7f1880c45f2a1af14a1048a49b8f929979ad72351955bb7839db536f4f73e2d6"
+      },
+      "drawing": {
+        "filename": "03_Image_sequence_sorted_Hackathon0031_Basalamina.nxs",
+        "file_sha256": "668a35e629d4fd59121138a5f8439ceeda5359c3922d8642294fcafb7ec0d329",
+        "crop_sha256": "27d99373137f246200dcd38fe08655a8591bcddcddf1c6e563a0558b9f351b70"
+      }
+    },
+    "gap": {
+      "field": "T17",
+      "crop": [
+        540,
+        1150,
+        1000,
+        760
+      ],
+      "pitch_nm": [
+        3.37704955200024,
+        3.37704955200024
+      ],
+      "image": {
+        "filename": "Os80_IIb_17.nxs",
+        "file_sha256": "288c507d597136f370db57cc6e1a929f37c7f0956e8109f730a34a1e229200b4",
+        "crop_sha256": "1777fa8ce4971c43828538196da5ca66f26f10316e26749b4ea6e50dca45e7e6"
+      },
+      "drawing": {
+        "filename": "Os80_IIb_17_Basallamina.nxs",
+        "file_sha256": "879b57de689f6eae9633b914ba5d7924bb43b9c3881f282c6cd8ea9d948af563",
+        "crop_sha256": "814683097921dd7099d6a6fe6ad539b19f961ffde30101de914e4a4175fa124d"
+      }
+    },
+    "bend": {
+      "field": "T44",
+      "crop": [
+        1020,
+        590,
+        1000,
+        760
+      ],
+      "pitch_nm": [
+        3.37704955200024,
+        3.37704955200024
+      ],
+      "image": {
+        "filename": "Os80_IIb_44.nxs",
+        "file_sha256": "4139a635ebef2fdf7dfbdc6a80018ce7e997e50ca6e552abccff511cdefc988d",
+        "crop_sha256": "ec83bebf22d49d00882222dfeb76b3a79551efb2228decb2b72fffdd0f82e821"
+      },
+      "drawing": {
+        "filename": "Os80_IIb_44_Basallamina.nxs",
+        "file_sha256": "b9d6e48cac99c41ffe75ed542e8a77ae9a6c5f84f3efa8911f386da8b8b04647",
+        "crop_sha256": "ce83ec5ea47b3b09a71407cf7b10e80bd9fcfab7d6c8321f551b139fdd02cde2"
+      }
+    },
+    "contrast": {
+      "field": "T11",
+      "crop": [
+        1000,
+        650,
+        1000,
+        760
+      ],
+      "pitch_nm": [
+        5.51034327145317,
+        5.51034327145317
+      ],
+      "image": {
+        "filename": "Os80_IIb_11.nxs",
+        "file_sha256": "43061a998ec1e993e36a720cfef7677f573860f28914226b94c912691a1e9299",
+        "crop_sha256": "13e8c7938c605667c101ef047335cf539d413014a4d55d7a333548ee06a3fae4"
+      },
+      "drawing": {
+        "filename": "Os80_IIb_11_Basallamina.nxs",
+        "file_sha256": "d4b26f4e5fc955466070525f5753857e7c4f759883434b0d096821d69fe330f4",
+        "crop_sha256": "518cdf1466f1900caa4933925a9d7269f62af4b549fb129b61a9cd2251544bf8"
+      }
+    },
+    "adjacent": {
+      "field": "T39",
+      "crop": [
+        540,
+        540,
+        1000,
+        760
+      ],
+      "pitch_nm": [
+        5.51034327145317,
+        5.51034327145317
+      ],
+      "image": {
+        "filename": "Os80_IIb_39.nxs",
+        "file_sha256": "3adc0b0e88a136900fa938670930d8b72162437d2f50b9d8c6196f77c8aad95c",
+        "crop_sha256": "9ce6163a29f657346e7b8f1f67276031626cb147323485b69923a3f15a70956b"
+      },
+      "drawing": {
+        "filename": "Os80_IIb_39_Basallamina.nxs",
+        "file_sha256": "1b2ad627860a8e446cad89f12812627e41eac6e2e6fae9c1b41d6fc2e82fb161",
+        "crop_sha256": "bd5cd69a030bf084eee7aca9dc973ca6fbcbfc7f7a2eaa06d3037ddeaca82216"
+      }
+    }
+  },
+  "archive": {
+    "study.json": "c4e612caa39a8e4044715d6a27065256d00843aa382e4f48cad7b90ffb8e5322",
+    "gap-prediction.png": "e08f357f81612f64bb144bf8daf64b05fed613a69221aa6e296d590261b07471",
+    "bend-prediction.png": "9b58f5cdcc9b2950913446d1104dbab52d8d1c7b2e3da4fcbaf4ac0d033c42d9",
+    "contrast-prediction.png": "31cdbb242b1d211d23be9a91d899cb0c6bcca7cbe980301f4d5e34853f12f24c",
+    "adjacent-prediction.png": "f76f5c489e8626e1a3d4eb64bbba3e3f783f9cdff91283596382dc4d75ca8f2a"
+  }
+}
