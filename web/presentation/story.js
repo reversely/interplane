@@ -383,6 +383,31 @@ function stop() {
 }
 window.playNarration = play
 
+// Frame-by-frame video export (a script drives a fake clock): show the step at narration
+// time t and seek the recorded run to where continuous playback would be.
+window.renderAt = (t) => {
+  rendering = true
+  let i = beats.length - 1
+  while (i > 0 && beats[i].t > t) i--
+  if (i !== beat) go(i)
+  if (beats[i].action !== 'reel') return Promise.resolve(i)
+  let e = 0
+  beats.forEach((b, k) => {
+    if (b.action === 'reel' && k <= i) e += (k === i ? t : beats[k + 1].t) - b.t
+  })
+  e = (e * 1.25) % REEL.reduce((sum, [a, b]) => sum + b - a, 0)
+  let k = 0
+  while (e > REEL[k][1] - REEL[k][0]) e -= REEL[k][1] - REEL[k++][0]
+  document.querySelectorAll('#reelSteps li').forEach((li, j) => li.classList.toggle('now', j === k))
+  video.pause()
+  const target = REEL[k][0] + e
+  if (Math.abs(video.currentTime - target) < 0.004) return Promise.resolve(i)
+  return new Promise((resolve) => {
+    video.addEventListener('seeked', () => resolve(i), { once: true })
+    video.currentTime = target
+  })
+}
+
 function openSection() {
   if (location.hash === '#play') return
   const i = Math.max(0, sections.indexOf(location.hash.slice(1)))
@@ -420,7 +445,7 @@ async function init() {
 // The steps Next moves through, with the chapter each shows and what its visual does.
 const beats = STEPS.map(([t, key, action = '']) => ({ t, chapter: sections.indexOf(key), action }))
 
-let timer, started = false
+let timer, started = false, rendering = false
 function animate(from, to, ms, each) {
   cancelAnimationFrame(timer)
   if (reduceMotion.matches) return each(to)
@@ -484,7 +509,7 @@ function act({ action, chapter: c }) {
   if (kind === 'sweep') animate(31, 25, 4200, setSlider)
   if (kind === 'drawn') animate(value, 31, 900, setSlider)
   if (kind === 'tilt') animate(-30, 30, 5200, setSlider)
-  if (kind === 'reel') { if (video.paused || cue === 0 && video.currentTime < 1) playReel(cue) }
+  if (kind === 'reel') { if (rendering) return; if (video.paused || cue === 0 && video.currentTime < 1) playReel(cue) }
   else video.pause()
 }
 
