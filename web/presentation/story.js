@@ -1,26 +1,21 @@
 import { volume } from './volume.js'
 import { buildStudy } from './study.js'
-import { SCRIPT, REEL } from './script.js'
+import { STEPS, REEL } from './script.js'
 
 const $ = (selector) => document.querySelector(selector)
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)')
+// [navigation label or null for a continuation, title]. Indices 0 to 4 are fixed by volume.js.
 const chapters = [
-  ['Introduction', 'Interplane: An Agent Harness for Cross-Modal Electron Microscopy',
-    'Transmission electron microscopy shows a two-dimensional section of a three-dimensional structure.'],
-  ['TEM', 'Localization and boundary estimation',
-    'The membrane curves, fades, meets adjacent boundaries and is occasionally interrupted.'],
+  ['Interplane', 'Interplane: An Agent Harness for Cross-Modal Electron Microscopy'],
+  ['Localization', 'Localization and boundary estimation'],
   ['Segmentation', 'Segmentation challenges'],
-  ['SBF-SEM', 'Serial block-face scanning electron microscopy',
-    'Serial planes resolve ambiguous 2D appearances: faint stretches, adjacent bands and apparent gaps.'],
-  ['Virtual sectioning', 'Virtual sectioning',
-    'Tilt a plane through the surface estimated from seven contours. Depth is expanded for display because serial spacing is unknown.'],
-  ['Interplane', 'The harness: examine in TEM, investigate in SBF-SEM, evaluate independently',
-    'An agent harness linking TEM and SBF-SEM observations to tested changes in segmentation.'],
-  ['Agent run', 'An autonomous run: filtering short fragments from the segmentation', ''],
-  ['Investigation', 'Artifact or short membrane?',
-    'Claude Opus 5.5 examines an existing segmentation of 46 TEM fields using a seven-plane SBF-SEM acquisition.'],
-  ['Evaluation', 'Independent evaluation',
-    'Changes are scored against the unmodified pipeline. Observations, trials and results are retained.']
+  ['SBF-SEM', 'Serial block-face electron microscopy'],
+  [null, 'Virtual sectioning'],
+  ['The harness', 'The harness: an agent between two imaging modalities'],
+  [null, 'A recorded run'],
+  ['Researchers', 'Researcher interaction'],
+  ['Experiment', 'Artifact or short membrane?'],
+  [null, 'Artifact or short membrane? Evaluation']
 ]
 const challenges = [
   ['bend', 'Curvature', 'Compare a predicted bend with straight interpolation between flanks.'],
@@ -28,8 +23,8 @@ const challenges = [
   ['adjacent', 'Adjacent boundaries', 'Check that proposed edges follow the same band on both flanks.'],
   ['gap', 'Apparent gap', 'Preserve interruptions. A break in a drawing cannot establish an opening.']
 ]
-const sections = ['introduction', 'tem', 'segmentation', 'sbf-sem', 'virtual-section', 'interplane', 'run', 'investigation', 'evaluation']
-const studies = ['interplane', 'run', 'investigation', 'evaluation']
+const sections = ['introduction', 'tem', 'segmentation', 'sbf-sem', 'virtual-section', 'interplane', 'run', 'researcher', 'investigation', 'evaluation']
+const studies = ['interplane', 'run', 'researcher', 'investigation', 'evaluation']
 
 let beat = 0, cue = 0, chapter = 0, drawn = true, value = 31
 let study, renderVolume, start, request, traceStart
@@ -37,10 +32,13 @@ const faces = []
 const frames = new Map()
 const mic = $('#tem')
 const plate = mic.getContext('2d')
+// One navigation button per slide; continuation chapters belong to the slide before them.
+const slideOf = chapters.map((_, i) => { let k = i; while (!chapters[k][0]) k--; return k })
 const buttons = chapters.map(([name], i) => {
+  if (!name) return null
   const button = document.createElement('button')
   button.textContent = name
-  button.onclick = () => go(beats.findIndex(b => b.chapter === i))
+  button.onclick = () => go(beats.findIndex(b => slideOf[b.chapter] === i))
   $('nav').append(button)
   return button
 })
@@ -297,7 +295,8 @@ function showChapter(index) {
   $('#micrograph').hidden = $('#annotation').hidden = index !== 1 && !serial
   $('#scene').hidden = $('#rotate').hidden = index === 1 || grid || index >= 5
   buttons.forEach((button, i) => {
-    if (i === chapter) button.setAttribute('aria-current', 'step')
+    if (!button) return
+    if (i === slideOf[chapter]) button.setAttribute('aria-current', 'step')
     else button.removeAttribute('aria-current')
   })
   $('#profile').hidden = index !== 4
@@ -370,8 +369,8 @@ async function init() {
     ...Object.keys(data.tem).map(prepareTEM)
   ])
   study = data
-  buildStudy(record, { field: frames.get('field'), face: faces[0], trace: data.traces[0] })
-  $('#reelMeta').textContent = $('#ledgerNote').textContent
+  const compare = window.embeddedStudy?.compare ?? (await fetch('/presentation/data/compare.json').then((r) => r.ok ? r.json() : null))
+  buildStudy(record, compare)
   act(beats[beat])
   sampleColumn()
   start = traceStart = performance.now()
@@ -386,20 +385,8 @@ async function init() {
   }
 }
 
-// Narration: every passage of the script, with the chapter it shows and what the visual does.
-const beats = SCRIPT.flatMap((passages, p) => passages.map(([text, key, action = '']) =>
-  ({ p, text, chapter: sections.indexOf(key), action })))
-const rail = $('#captions')
-SCRIPT.forEach((passages, p) => {
-  const para = document.createElement('p')
-  passages.forEach(() => para.append(document.createElement('span')))
-  rail.append(para)
-})
-const spans = [...rail.querySelectorAll('span')]
-beats.forEach((b, i) => {
-  spans[i].textContent = b.text
-  spans[i].onclick = () => go(i)
-})
+// The steps Next moves through, with the chapter each shows and what its visual does.
+const beats = STEPS.map(([key, action = '']) => ({ chapter: sections.indexOf(key), action }))
 
 let timer, started = false
 function animate(from, to, ms, each) {
@@ -438,9 +425,8 @@ function act({ action, chapter: c }) {
   const [kind, arg] = action.split(':')
   examples.forEach((e, i) => e.figure.classList.toggle('dim', kind === 'focus' && i !== Number(arg)))
   const view = $('#' + sections[c])
-  view?.querySelectorAll('.process > section').forEach((card, i) =>
-    card.classList.toggle('pending', kind === 'cards' ? i >= Number(arg) : false))
-  view?.classList.toggle('literature', kind === 'literature')
+  view?.querySelectorAll('[data-step]').forEach((el) =>
+    el.classList.toggle('pending', kind === 'step' && Number(el.dataset.step) > Number(arg)))
   $('#evaluation').classList.toggle('grown', kind === 'grow' || kind === 'objective')
   $('#evaluation').classList.toggle('closing', kind === 'objective')
   if (kind === 'sweep') animate(31, 25, 4200, setSlider)
@@ -456,8 +442,6 @@ function go(i) {
   beat = i
   if (b.chapter !== chapter || !started) showChapter(b.chapter)
   started = true
-  spans.forEach((span, j) => { span.className = j < i ? 'past' : j === i ? 'now' : '' })
-  rail.querySelectorAll('p').forEach((para, p) => para.classList.toggle('current', p === b.p))
   $('#prev').disabled = i === 0
   $('#forward').disabled = i === beats.length - 1
   if (study) act(b)

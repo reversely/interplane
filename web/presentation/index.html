@@ -29,7 +29,6 @@
     <button id="fullscreen" title="Full screen (F)">Full screen</button>
   </div>
 </header>
-<aside id="captions" aria-label="Narration"></aside>
 <main>
   <article>
     <div id="narrative" aria-live="polite">
@@ -89,45 +88,8 @@
       <label id="slider" hidden><span></span><input type="range"><output></output></label>
     </div>
   </section>
-  <section id="interplane" class="study" hidden aria-label="The Interplane harness">
-    <div class="process">
-      <section>
-        <h2>Examine predictions</h2>
-        <p>Full-field segmentation, measured against expert drawings.</p>
-        <div class="context"><canvas id="harnessTem" aria-label="TEM T11 with the expert drawing"></canvas></div>
-        <div class="caption">TEM T11 <span>Expert drawing</span></div>
-      </section>
-      <section>
-        <h2>Investigate in SBF-SEM</h2>
-        <p>Plane registration and membrane measurements.</p>
-        <div class="context"><canvas id="harnessSbf" aria-label="SBF-SEM plane 0031 with the expert drawing"></canvas></div>
-        <div class="caption">SBF-SEM 0031 <span>Expert drawing</span></div>
-      </section>
-      <section>
-        <h2>Evaluate independently</h2>
-        <p>Frozen before scoring; held-out regions; unmodified pipeline as control.</p>
-        <div class="strips" id="harnessStrips"></div>
-      </section>
-    </div>
-    <div class="result">
-      <section>
-        <h2>Agent tools</h2>
-        <table class="verbs" aria-label="Tools the agent can call and what the harness enforces">
-          <thead><tr><th>Tool</th><th>Function</th></tr></thead>
-          <tbody>
-            <tr><td>corrections</td><td>Lists documented corrections</td></tr>
-            <tr><td>evidence</td><td>Measures the SBF-SEM planes</td></tr>
-            <tr><td>trial</td><td>Scores a change on training regions</td></tr>
-            <tr><td>submit_rule</td><td>Freezes a change; scores held-out regions once</td></tr>
-          </tbody>
-        </table>
-      </section>
-      <section>
-        <h2>Ledger</h2>
-        <p id="ledgerNote"></p>
-        <table class="windows" id="ledger" aria-label="Recorded steps of the run"></table>
-      </section>
-    </div>
+  <section id="interplane" class="study diagramSlide" hidden aria-label="System architecture">
+    <img src="/presentation/data/computing-dark.png" alt="Interplane system: Claude Code calls the MCP server; the HTTP service serves the researcher and spawns runs; both call the harness package, which scores through the science modules and appends to a hash-chained ledger">
   </section>
   <section id="run" class="study" hidden aria-label="Recorded agent run">
     <figure class="reel">
@@ -135,6 +97,7 @@
       <figcaption><span id="reelChip"></span><small id="reelMeta"></small></figcaption>
     </figure>
     <aside class="reelGuide">
+      <div class="cost"><div><b id="costTurns"></b>turns</div><div><b id="costSeconds"></b>seconds</div><div><b id="costUsd"></b>US dollars</div></div>
       <p>Screen recording of the Interplane workspace during one unassisted run. The agent was given the 46 TEM fields, the existing segmentation and the SBF-SEM block, and asked to improve membrane measurement using only documented corrections.</p>
       <ol id="reelSteps">
         <li><b>Read the evidence.</b> Registry of corrections, SBF-SEM run lengths (floor 476 nm), earlier trials.</li>
@@ -146,55 +109,47 @@
         <li><b>Inspect T17.</b> Removed fragments in red, added membrane in green.</li>
         <li><b>Inspect T46.</b> A faint stretch removed with the fragments: the correction is not free.</li>
       </ol>
-      <p class="note">Across six recorded runs, retraining was rejected every time and interruption error fell to 1.6 to 1.7 per 10 µm in each.</p>
     </aside>
   </section>
-  <section id="investigation" class="study" hidden aria-label="An investigation of short membrane stretches">
-    <div class="process">
-      <section>
-        <h2>Membrane run lengths</h2>
+  <section id="researcher" class="study diagramSlide" hidden aria-label="The study contract shared by agent and researcher">
+    <img src="/presentation/data/contracts-dark.png" alt="Study contract: parties, definitions, permitted corrections, trials, held-out evaluation, budgets and record">
+    <a class="live" href="/microscopy?view=study" target="_blank" rel="noopener">Open the workspace</a>
+  </section>
+  <section id="investigation" class="study" hidden aria-label="An experiment: artifact or short membrane">
+    <div class="exp">
+      <section data-step="1">
+        <h2>SBF-SEM run lengths</h2>
         <p id="runsNote"></p>
         <div class="context"><canvas id="runs" aria-label="Length of each unbroken run of the drawn membrane, longest first"></canvas></div>
-        <div class="caption">SBF-SEM 0031 runs <span class="floorKey">Below the floor</span></div>
+        <div class="caption">Plane 0031 <span class="floorKey">Below 476 nm</span></div>
       </section>
-      <section>
-        <h2>Filtering rule</h2>
-        <p>Trials on training regions.</p>
+      <section data-step="3">
+        <h2>Trials on training folds</h2>
         <table aria-label="Trials">
           <thead><tr><th>Trial</th><th>Change</th><th>Mean</th><th>Worst</th></tr></thead>
           <tbody id="trials"></tbody>
         </table>
       </section>
-      <section>
-        <h2>Held-out evaluation</h2>
-        <p>Best trial, frozen and scored once.</p>
-        <div class="strips" id="outcome"></div>
-      </section>
-    </div>
-    <div class="result">
-      <section>
+      <section data-step="3">
         <h2>Rationale <span id="reasonTrial"></span></h2>
         <blockquote id="reason"></blockquote>
       </section>
-      <section>
-        <h2>Literature</h2>
-        <p>Literature retrieval through Valency MCP Bond.</p>
-        <p id="citations"></p>
-      </section>
     </div>
+    <div class="compare" id="compare"></div>
   </section>
-  <section id="evaluation" class="study" hidden aria-label="Independent evaluation">
+  <section id="evaluation" class="study" hidden aria-label="Evaluation across five regions">
     <div class="result twin">
       <section>
-        <h2>Held-out Dice <span>control and corrected</span></h2>
+        <h2>Dice by region <span>unmodified and submitted</span></h2>
         <div class="scores" id="dice"></div>
       </section>
       <section>
-        <h2>Interruptions per 10 µm <span>segmentation, corrected, drawing</span></h2>
-        <table class="windows" id="interruptions" aria-label="Interruptions per 10 micrometres in each held-out field"></table>
+        <h2>Interruptions per 10 µm <span>segmentation, submitted, drawing</span></h2>
+        <table class="windows" id="interruptions" aria-label="Interruptions per 10 micrometres in each evaluated field"></table>
       </section>
     </div>
-    <p class="objective">Aim: a repeatable method for using complementary imaging to improve morphological measurement.</p>
+    <p class="definition"><b>Interruption error.</b> An interruption is a pair of centre-line ends on different pieces, each the other's nearest end, within 1 µm. Each mask's rate is interruptions per 10 µm of its own centre line. The error is |rate of segmentation − rate of expert drawing| per field, averaged within each region, then over the five regions. Each region is scored with a model trained without it; the rule's values were chosen on training folds that contain the other four regions.</p>
+    <p class="objective">An autonomous experimental framework for more reliable morphological measurement.</p>
   </section>
   <div id="message" role="status">Loading micrographs…</div>
 </main>

@@ -1,4 +1,4 @@
-// The Interplane, Investigation and Evaluation chapters, built from one recorded study
+// The harness, experiment and evaluation chapters, built from one recorded study
 // (data/harness.json, written by scripts/export_presentation.py). No number here is typed by hand.
 const $ = (selector) => document.querySelector(selector)
 const pct = (x) => (x * 100).toFixed(2) + '%'
@@ -22,50 +22,17 @@ function strips(element, rows) {
   element.innerHTML = rows.map(([label, value]) => `<div>${label}<strong>${value}</strong></div>`).join('')
 }
 
-export function buildStudy(record, { field, face, trace }) {
+export function buildStudy(record, compare) {
   const { evidence, trials, rule, evaluation: ev, run, events } = record
   const floor = evidence.fragment_floor
 
-  // Interplane: the two observations, drawn from the images already on screen.
-  const tem = $('#harnessTem')
-  tem.width = field.image.width
-  tem.height = field.image.height
-  field.reveal(1)
-  tem.getContext('2d').drawImage(field.image, 0, 0)
-  tem.getContext('2d').drawImage(field.overlay, 0, 0)
-  const sbf = $('#harnessSbf')
-  sbf.width = face.width
-  sbf.height = face.height
-  const ctx = sbf.getContext('2d')
-  ctx.drawImage(face, 0, 0)
-  ctx.beginPath()
-  for (const point of trace) ctx.lineTo(...point)
-  ctx.strokeStyle = '#55ffcf'
-  ctx.lineWidth = 6
-  ctx.stroke()
   const regions = Object.keys(ev.regions)
   const fields = Object.keys(ev.fields)
-  strips($('#harnessStrips'), [
-    ['Frozen change', short(rule.sha256)],
-    ['Held-out', `${regions.length} regions, ${fields.length} fields`],
-    ['Control', 'unmodified pipeline'],
-    ['Scored', 'once']
-  ])
   const model = run.model.replace(/^claude-(\w+)-(\d+)-(\d+)$/, (_, m, a, b) => `Claude ${m[0].toUpperCase() + m.slice(1)} ${a}.${b}`)
-  $('#ledgerNote').textContent = `${model}, ` +
-    `${run.turns} turns, ${run.seconds} s, US$${run.cost_usd.toFixed(2)}, hash-chained ledger`
-  const ledger = $('#ledger')
-  const head = ledger.createTHead().insertRow()
-  for (const name of ['#', 'Actor', 'Event', 'Result', 'Hash']) head.append(Object.assign(document.createElement('th'), { textContent: name }))
-  const body = ledger.createTBody()
-  const byTrial = new Map(trials.map((t) => [t.id, t]))
-  for (const e of events.filter((e) => e.verb !== 'trial_started')) {
-    const t = byTrial.get(e.payload.trial)
-    const result = e.verb === 'evidence' ? `floor ${e.payload.floor_nm} nm`
-      : e.verb === 'trial' ? `${change(t)}: ${pts(t.mean_dice_change)}`
-        : e.verb === 'freeze' ? short(e.payload.sha256) : `held-out ${pts(e.payload.dice_change)}`
-    row(body, [e.seq, e.actor, e.verb, result, e.hash.slice(0, 8)], e.verb === 'freeze' || e.verb === 'evaluated' ? 'marked' : '')
-  }
+  $('#reelMeta').textContent = `${model}, study ${record.study}`
+  $('#costTurns').textContent = run.turns
+  $('#costSeconds').textContent = run.seconds
+  $('#costUsd').textContent = run.cost_usd.toFixed(2)
 
   // Investigation: run lengths, trials, outcome, reasoning.
   $('#runsNote').textContent = `Plane 0031: ${(floor.course_nm / 1000).toFixed(1)} µm in ${floor.runs} runs; ` +
@@ -95,13 +62,13 @@ export function buildStudy(record, { field, face, trace }) {
     tr.onclick = tr.onfocus = () => show(t)
   }
   show(chosen)
-  const better = regions.filter((g) => ev.regions[g].rule.dice > ev.regions[g].control.dice).length
-  strips($('#outcome'), [
-    ['Frozen', short(rule.sha256)],
-    ['Dice', `${pct(ev.control_summary.dice)} → ${pct(ev.rule_summary.dice)}`],
-    ['Interruption error', `${ev.interruption_error.control.toFixed(1)} → ${ev.interruption_error.rule.toFixed(1)} per 10 µm`],
-    ['Regions improved', `${better} of ${regions.length}`]
-  ])
+  // The same window under three states, as the evaluator scores the field.
+  if (compare) {
+    $('#compare').innerHTML = compare.states.map((c, n) => `
+      <figure data-step="${[0, 2, 4][n]}"><img src="/presentation/data/compare-${c.key}.png" alt="TEM ${compare.field}, ${c.label}">
+        <figcaption><b>${c.label}</b><span>Dice ${(c.dice * 100).toFixed(1)}%, precision ${(c.precision * 100).toFixed(1)}%, recall ${(c.recall * 100).toFixed(1)}%</span></figcaption></figure>`).join('') +
+      `<p class="compareKey">TEM ${compare.field}, region ${compare.fold}. <span class="k both">Matches drawing</span><span class="k drawing">Missed</span><span class="k model">Outside drawing</span></p>`
+  }
 
   // Evaluation: held-out Dice by region, and interruptions per field against the drawing.
   $('#dice').innerHTML = [...regions.map((g) => [`<i>${g}<small>${ev.region_fields[g].join(', ')}</small></i>`, ev.regions[g].control.dice, ev.regions[g].rule.dice]),
@@ -110,7 +77,7 @@ export function buildStudy(record, { field, face, trace }) {
       <strong>${(off * 100).toFixed(1)} → ${(on * 100).toFixed(1)}%</strong></div>`).join('')
   const counts = $('#interruptions')
   const top = counts.createTHead().insertRow()
-  for (const name of ['Field', 'Segmentation', 'Corrected', 'Drawing']) top.append(Object.assign(document.createElement('th'), { textContent: name }))
+  for (const name of ['Field', 'Segmentation', 'Submitted', 'Drawing']) top.append(Object.assign(document.createElement('th'), { textContent: name }))
   const rows = counts.createTBody()
   for (const f of fields) {
     const m = ev.fields[f].morphology

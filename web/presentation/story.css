@@ -365,3 +365,40 @@ figcaption{color:var(--muted);font-size:clamp(14px,1.08vw,18px);line-height:1.35
 @media(max-width:740px){.reel figcaption{flex-direction:column;gap:4px}#reelMeta{white-space:normal}}
 .byline{margin-top:28px;font-size:clamp(17px,1.4vw,22px);color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
 .byline span{font-size:.85em;color:#bcc9d1aa}
+
+/* Architecture slides: the system diagram and the study contract, scaled to fit. */
+.diagramSlide{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:0;padding-bottom:2vh}
+.diagramSlide[hidden]{display:none!important}
+.diagramSlide img{max-width:100%;max-height:100%;min-height:0;object-fit:contain;flex:1}
+.diagramSlide .live{align-self:flex-end;color:var(--mint);font-weight:600;text-decoration:none;border:1px solid var(--mint);border-radius:4px;padding:7px 14px}
+
+/* Recorded run: cost of the investigation. */
+.cost{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.cost div{display:flex;flex-direction:column;font-size:13px;color:var(--muted)}
+.cost b{font-size:clamp(28px,2.6vw,44px);font-weight:650;color:var(--mint);letter-spacing:-.03em;line-height:1.1}
+
+/* Experiment: evidence and trials above, the same TEM window under three rules below. */
+#investigation{grid-template-rows:auto minmax(0,1fr);gap:2vh}
+.exp{display:grid;grid-template-columns:.9fr 1.2fr 1fr;gap:2.4vw}
+.exp>section{min-width:0;display:flex;flex-direction:column;gap:8px;transition:opacity .6s}
+.exp blockquote{margin:0;font-size:clamp(13px,.95vw,16px);color:var(--muted);border-left:3px solid var(--mint);padding-left:12px;line-height:1.45}
+.exp .context{max-height:16vh}
+.exp canvas{width:100%;height:100%;object-fit:fill}
+.compare{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:minmax(0,1fr) auto;gap:6px 1.6vw;min-height:0}
+.compare figure{margin:0;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:6px;min-height:0;border:0;padding:0;transition:opacity .6s,transform .6s}
+.compare img{width:100%;height:100%;object-fit:contain;object-position:left top;min-height:0}
+.compare figcaption{display:flex;flex-direction:column;font-size:clamp(13px,.95vw,16px);color:var(--muted)}
+.compare figcaption b{color:#f5f8f8;font-weight:600}
+.compareKey{grid-column:1/-1;font-size:13px;color:var(--muted);display:flex;gap:16px;flex-wrap:wrap}
+.k:before{content:"";display:inline-block;width:11px;height:11px;margin-right:5px;vertical-align:-1px}
+.k.both:before{background:#14c896}.k.drawing:before{background:#f0aa28}.k.model:before{background:#e150b4}
+[data-step].pending{opacity:.1}
+.compare figure.pending{transform:translateY(10px)}
+
+/* Evaluation: the definition sits under the result. */
+.definition{font-size:clamp(13px,.92vw,16px);color:var(--muted);line-height:1.5;border-top:1px solid var(--line);padding-top:10px;max-width:none}
+.definition b{color:#f5f8f8}
+#evaluation{grid-template-rows:minmax(0,1fr) auto auto}
+.compare{align-content:start}
+.compare figure{grid-template-rows:auto auto;align-content:start}
+.compare img{height:auto;max-height:44vh}
