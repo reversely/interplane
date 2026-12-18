@@ -1,0 +1,16 @@
+/* Additions to the original overview.css for harness sections. */
+.harness-section { margin: 48px 0; }
+.harness-section table { border-collapse: collapse; width: 100%; font-size: 14px; }
+.harness-section th, .harness-section td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #e3e6ee; vertical-align: top; }
+.harness-section th { font-weight: 500; color: #5b6275; }
+.harness-section code { font-size: 12px; }
+.harness-section .pos { color: #0f7a55; font-weight: 600; } .harness-section .neg { color: #b3261e; font-weight: 600; }
+.panel { background: #fff; border: 1px solid #e3e6ee; border-radius: 8px; padding: 12px; margin: 12px 0; overflow: auto; }
+.image-previews .stack { position: relative; display: block; aspect-ratio: 1; background: #15202b; }
+.image-previews .stack canvas { width: 100%; height: 100%; display: block; }
+#ledgerRows .event { display: grid; grid-template-columns: 48px 90px 140px 1fr; gap: 4px 10px; padding: 6px 0; border-bottom: 1px solid #eef0f4; font-size: 13px; }
+#ledgerRows .event pre { grid-column: 1 / 5; margin: 0; white-space: pre-wrap; word-break: break-all; color: #5b6275; font-size: 12px; }
+#ledgerRows .model strong { color: #5a4bd1; } #ledgerRows .harness strong { color: #0f7a55; } #ledgerRows .researcher strong { color: #a15c00; }
+.wins { color: #5b6275; font-size: 13px; }
+.image-previews { grid-template-columns: repeat(4, minmax(160px, 1fr)); }
+.image-previews .preview-empty{height:auto;aspect-ratio:1/1}

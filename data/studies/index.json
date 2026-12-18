@@ -1,0 +1,42 @@
+[
+ {
+  "study": "registry-2",
+  "run": "run-7c5d5f9c4d",
+  "started": 1797564941.598762
+ },
+ {
+  "study": "registry-3",
+  "run": "run-78bfebd549",
+  "started": 1797566122.2561176
+ },
+ {
+  "study": "registry-4",
+  "run": "run-889bb10f34",
+  "started": 1797566657.6562693
+ },
+ {
+  "study": "registry-5",
+  "run": "run-d96ce178a0",
+  "started": 1797566927.029102
+ },
+ {
+  "study": "registry-6",
+  "run": "run-78f68e34c8",
+  "started": 1797567562.180133
+ },
+ {
+  "study": "registry-7",
+  "run": "run-285ef4a1b5",
+  "started": 1797567637.8387513
+ },
+ {
+  "study": "registry-8",
+  "run": "run-243944fe2b",
+  "started": 1797567727.9385102
+ },
+ {
+  "study": "registry-9",
+  "run": "run-5879547a99",
+  "started": 1797572824.8615935
+ }
+]

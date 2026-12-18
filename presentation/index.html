@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script>window.STATIC_BASE = "/interplane/"</script><script src="/interplane/boot.js"></script><script src="/interplane/guide-steps.js"></script><script type="module" src="/interplane/guide.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#060d12">
+  <title>Interplane: An Agent Harness for Cross-Modal Electron Microscopy</title>
+  <link rel="icon" href="/interplane/interplane.svg">
+  <link rel="preload" href="/interplane/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/interplane/presentation/story.css">
+  <script type="importmap">
+  {
+    "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js" },
+    "integrity": {
+      "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js": "sha384-G204cH8yiGRBsIeOd0ayBXn7MSDuf0X5To614xt+2b1ApqNUxAWn/XqL8Xilauyd",
+      "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.core.min.js": "sha384-Aa12tAyxIBJJAFu3qP8FVQCMM0U5JQGdmu9Plhyw4kRdmajEzNw8jChNzDqgEu9x"
+    }
+  }
+  </script>
+  <script type="module" src="/interplane/presentation/story.js"></script>
+</head>
+<body>
+<header>
+  <a class="brand" href="/interplane/" aria-label="Interplane dashboard">
+    <img src="/interplane/interplane.svg" alt="">INTERPLANE
+  </a>
+  <div class="tools">
+    <button id="source">Sources</button>
+    <button id="fullscreen" title="Full screen (F)">Full screen</button>
+  </div>
+</header>
+<main>
+  <article>
+    <div id="narrative" aria-live="polite">
+      <h1></h1>
+      <p id="description"></p>
+      <p id="inputs" class="byline" hidden>Shereen Lee<br><span>University of British Columbia</span></p>
+    </div>
+    <div id="key" hidden>
+      <span class="both">Overlap</span><span class="onlyDrawing">Drawing only</span><span class="onlyModel">Model only</span>
+    </div>
+    <button id="drawings" hidden>Hide drawings</button>
+  </article>
+  <section id="examples" hidden aria-label="Four TEM segmentation examples"></section>
+  <section id="visual" aria-label="Microscopy viewer">
+    <h2 id="stackTitle" hidden>3D stack <span>Expanded depth</span></h2>
+    <h2 id="faceTitle" hidden>Single face <span></span></h2>
+    <div id="scene">
+      <canvas id="volume" tabindex="0" aria-label="Three-dimensional model from seven SBF-SEM faces. Drag or use arrow keys to rotate."></canvas>
+      <svg id="leaders" aria-hidden="true"></svg>
+      <div id="lamina" class="tag">Basal lamina</div>
+      <div id="stack" class="tag">SBF-SEM stack</div>
+    </div>
+    <div id="micrograph" hidden>
+      <div id="plate">
+        <canvas id="tem"></canvas>
+        <div id="scale"></div>
+        <div id="field"></div>
+        <div id="sample" hidden></div>
+      </div>
+    </div>
+    <div id="intensity" hidden>
+      <h2>TEM intensity profile</h2>
+      <canvas id="detail" width="360" height="108" aria-label="Enlarged detail rotated so the sample runs from left to right"></canvas>
+      <svg viewBox="0 0 450 182" role="img" aria-label="Native grey values along the sampling line">
+        <g transform="translate(44 12)">
+          <g id="bands"></g>
+          <path d="M0 0H390 M0 64H390 M0 128H390" stroke="#ffffff38"/>
+          <g text-anchor="end"><text x="-8" y="5">255</text><text x="-8" y="68">128</text><text x="-8" y="132">0</text></g>
+          <path id="signal" stroke="#ffd395" stroke-width="1.5"/>
+          <text y="149">0</text><text x="195" y="149" text-anchor="middle">0.99</text><text x="390" y="149" text-anchor="end">1.98 µm</text>
+        </g>
+      </svg>
+      <p>Grey values run from black (0) to white (255). A drawing locates a band. To estimate thickness, check for two opposing edges in native pixels.</p>
+      <label>Sample column <input type="range" min="100" max="700" value="480"><output></output></label>
+    </div>
+    <div id="profile" hidden>
+      <h2>2D intersection <span></span></h2>
+      <svg viewBox="-600 -530 1200 1060" aria-label="Projected intersection at selected angle and at zero degrees" role="img">
+        <path id="cut"/><path id="baseline"/>
+      </svg>
+      <div><span class="selected">Selected angle</span><span class="reference">0° reference</span></div>
+      <p>Section angle changes apparent curvature. Compare candidate orientations using visible tissue on both sides of a hidden interval.</p>
+    </div>
+    <div class="viewerbar">
+      <div id="rotate">Drag to rotate<button id="home">Reset view</button></div>
+      <button id="annotation" hidden>Hide drawing</button>
+      <label id="slider" hidden><span></span><input type="range"><output></output></label>
+    </div>
+  </section>
+  <section id="scarcity" class="study scaleSlide" hidden aria-label="46 TEM fields and one SBF-SEM block of seven planes">
+    <figure class="many"><div class="tiles" id="tiles"></div><figcaption><b>46</b>TEM fields</figcaption></figure>
+    <div class="goal" data-step="1" aria-label="Goal"><svg viewBox="0 0 120 40" aria-hidden="true"><path d="M114 20H8M22 8 8 20l14 12"/></svg><p>Use a few planes to improve segmentation of many fields.</p></div>
+    <figure class="few"><div class="planes"><img src="/interplane/presentation/data/25.png" alt="" style="--i:0"><img src="/interplane/presentation/data/26.png" alt="" style="--i:1"><img src="/interplane/presentation/data/27.png" alt="" style="--i:2"><img src="/interplane/presentation/data/28.png" alt="" style="--i:3"><img src="/interplane/presentation/data/29.png" alt="" style="--i:4"><img src="/interplane/presentation/data/30.png" alt="" style="--i:5"><img src="/interplane/presentation/data/31.png" alt="" style="--i:6"></div><figcaption><b>7</b>SBF-SEM planes, one block</figcaption></figure>
+  </section>
+  <section id="interplane" class="study archSlide" hidden aria-label="System architecture">
+    <div class="arch">
+      <img src="/interplane/presentation/data/computing-dark.png" alt="Interplane system: browser, HTTP service, Claude Code, MCP server, harness package, science modules, data and external sources">
+      <svg viewBox="0 0 1600 930" preserveAspectRatio="none" aria-hidden="true">
+        <defs><mask id="holes"><rect width="1600" height="930" fill="#fff"/><g id="holeCuts" fill="#000"></g></mask></defs>
+        <rect width="1600" height="930" fill="#091015" fill-opacity=".8" mask="url(#holes)"/>
+        <g id="holeLines" fill="none" stroke="#85f5d2" stroke-width="3"></g>
+      </svg>
+    </div>
+    <div class="archCards" id="archSteps">
+      <article><span>1</span><h2>Start a run</h2><p>A researcher presses Start run; the service launches Claude Code headless.</p>
+        <img src="/interplane/presentation/data/stage-run.png" alt="Autonomous run in the workspace, with the agent's first steps"></article>
+      <article><span>2</span><h2>Tool calls</h2><p>The agent can act only through Interplane's tools.</p>
+        <pre>trial(
+  kind: "tracer_prior",
+  params: {
+    extend_logit: 0.5,
+    min_fragment_nm: 476
+  },
+  rationale: "…"
+)</pre></article>
+      <article><span>3</span><h2>Measurement</h2><p>Segmentation and morphology run on full native fields; the agent gets numbers back.</p>
+        <img src="/interplane/presentation/data/stage-field.png" alt="TEM T11 with the expert drawing"></article>
+      <article><span>4</span><h2>Data sources</h2><p>NOMAD images, verified by SHA-256; papers through Valency MCP Bond.</p>
+        <img src="/interplane/presentation/data/31.png" alt="SBF-SEM plane 0031"></article>
+      <article><span>5</span><h2>Contract and evaluation</h2><p>Every call is checked; a trial passes only if every fold improves.</p>
+        <div class="mini"><div><i>Trial 3</i><b>+2.10</b><small>worst +1.74, passes</small></div><div><i>Frozen</i><b>367308cac8ae</b><small>scored once per region</small></div></div></article>
+      <article><span>6</span><h2>Ledger</h2><p>Every event is appended and hashes the one before.</p>
+        <div class="chain"><div>evidence<small>floor 476 nm</small></div><div>trial 3<small>+2.10 points</small></div><div>freeze<small>367308ca</small></div><div>evaluated<small>+0.55 points</small></div></div></article>
+    </div>
+  </section>
+  <section id="contract" class="study diagramSlide" hidden aria-label="Study contract shared by agent and researcher">
+    <img src="/interplane/presentation/data/contracts-dark.png" alt="Study contract: roles, budgets, definitions, allowed corrections and scoring">
+  </section>
+  <section id="run" class="study" hidden aria-label="Recorded agent run">
+    <figure class="reel">
+      <video id="reel" muted playsinline preload="auto" src="/interplane/presentation/media/registry-6.webm"></video>
+      <figcaption><span id="reelChip"></span><small id="reelMeta"></small></figcaption>
+    </figure>
+    <aside class="reelGuide">
+      <div class="cost"><div><b id="costTurns"></b>turns</div><div><b id="costSeconds"></b>seconds</div><div><b id="costUsd"></b>US dollars</div></div>
+      <p>Screen recording of the Interplane workspace during one unassisted run. The agent was given the 46 TEM fields, the existing segmentation and the SBF-SEM block, and asked to improve membrane measurement using only documented corrections.</p>
+      <ol id="reelSteps">
+        <li><b>Read the evidence.</b> Registry of corrections, SBF-SEM run lengths (floor 476 nm), earlier trials.</li>
+        <li><b>Trial on training regions.</b> Each change is scored in five folds against the unmodified pipeline.</li>
+        <li><b>Compare trials.</b> Minimum size alone, two hysteresis settings, retraining on SBF-SEM 0031.</li>
+        <li><b>Submit.</b> The agent freezes its best passing trial and states why.</li>
+        <li><b>Held-out score.</b> Computed once by the harness: Dice +0.55 points, interruption error 16.7 to 1.6 per 10 µm.</li>
+        <li><b>Ledger.</b> Every call, trial and score, hash-chained.</li>
+        <li><b>Inspect T17.</b> Removed fragments in red, added membrane in green.</li>
+        <li><b>Inspect T46.</b> A faint stretch removed with the fragments: the correction is not free.</li>
+      </ol>
+    </aside>
+  </section>
+  <section id="researcher" class="study shotSlide" hidden aria-label="Interplane workspace">
+    <div class="shots">
+      <figure data-step="0"><img src="/interplane/presentation/data/workspace-tem.png" alt="Workspace, TEM T17 with an agent trial overlaid: removed fragments in red"><figcaption>Inspect any trial on any field: removed and added membrane, against the drawings.</figcaption></figure>
+      <figure data-step="1"><img src="/interplane/presentation/data/workspace-sbf.png" alt="Workspace, SBF-SEM plane 0031 with reference drawings"><figcaption>Follow the same membrane through the SBF-SEM planes, edit drawings and save a revision.</figcaption></figure>
+    </div>
+  </section>
+  <section id="investigation" class="study" hidden aria-label="An experiment: artifact or short membrane">
+    <div class="exp">
+      <section data-step="2">
+        <h2>SBF-SEM run lengths</h2>
+        <p id="runsNote"></p>
+        <div class="context"><canvas id="runs" aria-label="Length of each unbroken run of the drawn membrane, longest first"></canvas></div>
+        <div class="caption">Plane 0031 <span class="floorKey">Below 476 nm</span></div>
+      </section>
+      <section data-step="3">
+        <h2>Trials on training folds</h2>
+        <table aria-label="Trials">
+          <thead><tr><th>Trial</th><th>Change</th><th>Mean</th><th>Worst</th></tr></thead>
+          <tbody id="trials"></tbody>
+        </table>
+      </section>
+      <section data-step="3">
+        <h2>Rationale <span id="reasonTrial"></span></h2>
+        <blockquote id="reason"></blockquote>
+      </section>
+    </div>
+    <div class="compare" id="compare"></div>
+  </section>
+  <section id="evaluation" class="study" hidden aria-label="Evaluation across five regions">
+    <div class="result twin">
+      <section>
+        <h2>Dice by region <span>unmodified and submitted</span></h2>
+        <div class="scores" id="dice"></div>
+      </section>
+      <section>
+        <h2>Interruptions per 10 µm <span>segmentation, submitted, drawing</span></h2>
+        <table class="windows" id="interruptions" aria-label="Interruptions per 10 micrometres in each evaluated field"></table>
+      </section>
+    </div>
+    <p class="definition"><b>Interruption error.</b> An interruption is a pair of centre-line ends on different pieces, each the other's nearest end, within 1 µm. Each mask's rate is interruptions per 10 µm of its own centre line. The error is |rate of segmentation − rate of expert drawing| per field, averaged within each region, then over the five regions. Each region is scored with a model trained without it; the rule's values were chosen on training folds that contain the other four regions.</p>
+    <p class="objective">An autonomous experimental framework for more reliable morphological measurement.</p>
+  </section>
+  <div id="message" role="status">Loading micrographs…</div>
+</main>
+<footer>
+  <nav aria-label="Presentation sections"></nav>
+  <div class="arrows">
+    <button id="prev" title="Previous section (←)">Previous</button>
+    <button id="forward" title="Next section (→)">Next</button>
+  </div>
+</footer>
+<dialog aria-labelledby="notes">
+  <button id="dismiss">Close</button>
+  <h2 id="notes">Sources and interpretation</h2>
+  <p>Human lung tissue, Os80_IIb. Charité – Universitätsmedizin Berlin, <a href="https://nomad.physik.hu-berlin.de/projects/NE1mfyAZTMGXYMzBg_bhCQ/files" target="_blank" rel="noopener">Challenge 1.12 source data ↗</a>. The two modalities show different sites.</p>
+  <h3>Transmission electron microscopy</h3>
+  <p>T11 and T39 sample 5.510 nm per pixel. T17 and T44 sample 3.377 nm per pixel. The mint overlays are supplied basal lamina drawings. Their brush widths cannot establish physical thickness.</p>
+  <p>Sample column uses zero-based T11 image coordinates. Each profile reads 360 native pixels down one column. Shading shows drawn pixels. Challenge maps compare each drawing with a fixed W+E model mask from the archived overlap01 comparison. Dice measures twice the shared pixel count divided by combined mask counts in each 1,000 × 760 crop.</p>
+  <h3>Serial block-face scanning electron microscopy</h3>
+  <p>Seven 1,024 × 960 px crops of faces 0025–0031 at 7 nm per pixel. Only 0031 has a drawing. We traced its centre and estimated the other six contours by following local image motion. The shaded sheet interpolates these estimates. Its identity across depth is unverified.</p>
+  <h3>Virtual sectioning</h3>
+  <p>The gold line is the intersection of a virtual plane and the model. The spacing between faces is unknown, so we expand depth for display. Tilt angles refer to this display geometry. The section makes no prediction about the TEM sites.</p>
+  <h3>Interplane study</h3>
+  <p id="studySource">Study records are copied from the harness ledger by <code>scripts/export_presentation.py</code>.</p>
+  <p>Training-region scores guide the agent; only the held-out score is evidence. Nine drawn fields in five regions, one SBF-SEM sample and one drawn plane: effects use equal region weights and no confidence interval is claimed. The per-site 3D tracker is not built yet.</p>
+  <p><a href="/interplane/">Dashboard →</a> &nbsp; <a href="/interplane/microscopy/?view=study">Run the loop →</a></p>
+</dialog>
+</body>
+</html>
