@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="web/interplane.svg" width="56" alt="">
+<img src="design/assets/hero.gif" width="640" alt="Seven registered SBF-SEM planes with the traced basement membrane, stepping through the block">
 
 # Interplane
 
