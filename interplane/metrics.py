@@ -38,11 +38,17 @@ def calibrate(scores, masks, groups):
 
 
 def region_mean(per_field, groups, key='dice'):
-    """Mean within each region, then equal weight across regions."""
+    """Mean within each region, then equal weight across regions.
+
+    Undefined values (precision of an empty prediction) are left out of their
+    region; a region with none defined is left out; None if nothing is defined.
+    Dice is always defined on drawn fields, so the scored endpoint is unaffected.
+    """
     by = {}
     for f, m in per_field.items():
-        by.setdefault(groups[f], []).append(m[key])
-    return float(np.mean([np.mean(v) for v in by.values()]))
+        if m[key] is not None:
+            by.setdefault(groups[f], []).append(m[key])
+    return float(np.mean([np.mean(v) for v in by.values()])) if by else None
 
 
 def thin(mask):

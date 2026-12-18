@@ -80,3 +80,16 @@ def test_native_feature_windows_are_physical():
     image = (np.arange(64 * 64) % 251).astype(np.uint8).reshape(64, 64)
     f = native.features(image, 15.61)
     assert f.shape == (64, 64, native.DIM) and f.dtype == np.float32
+
+
+def test_region_mean_skips_undefined_precision():
+    from interplane.metrics import binary_metrics, region_mean
+    truth = np.zeros((4, 4), bool); truth[1, :] = True
+    empty = binary_metrics(np.zeros((4, 4), bool), truth)
+    full = binary_metrics(truth.copy(), truth)
+    rows = {'a': empty, 'b': full}
+    groups = {'a': 'R1', 'b': 'R2'}
+    assert empty['precision'] is None and empty['dice'] == 0.0
+    assert region_mean(rows, groups, 'dice') == 0.5
+    assert region_mean(rows, groups, 'precision') == 1.0
+    assert region_mean({'a': empty}, {'a': 'R1'}, 'precision') is None

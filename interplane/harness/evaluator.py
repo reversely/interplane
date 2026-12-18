@@ -100,7 +100,8 @@ def _groups():
 def _summary(rows):
     groups = _groups()
     sub = {f: groups[f] for f in rows}
-    return {k: round(region_mean(rows, sub, k), 6) for k in ('dice', 'precision', 'recall')}
+    means = {k: region_mean(rows, sub, k) for k in ('dice', 'precision', 'recall')}
+    return {k: None if v is None else round(v, 6) for k, v in means.items()}
 
 
 def _score(fold, fields, params):
