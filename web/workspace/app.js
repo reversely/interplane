@@ -4,7 +4,6 @@ import {button, selection, describe} from './plots.js'
 import {inspectHarness, studyView} from './harness.js'
 import {profiles} from './profiles.js'
 
-// Gap-era join runs (intervals, patches, virtual sections) are archived; the harness replaces them.
 const results = () => ({sources:[],targets:[],summaries:[],predictions:{}})
 const inspectNative = ctx => inspectHarness(ctx)
 

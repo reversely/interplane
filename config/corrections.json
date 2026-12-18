@@ -1,5 +1,5 @@
 {
-  "status": "Registry agreed with the researcher 2026-12-17. The harness accepts only these corrections; any other kind or parameter is refused.",
+  "status": "The harness accepts only these corrections; any other kind or parameter is refused.",
   "switches": {
     "propagated_labels": {
       "enabled": false,

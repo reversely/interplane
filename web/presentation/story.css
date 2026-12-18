@@ -117,7 +117,7 @@ figcaption{color:var(--muted);font-size:clamp(14px,1.08vw,18px);line-height:1.35
 #profile div{justify-content:center}
 [data-section=virtual-section] .viewerbar{flex-wrap:wrap;gap:10px 20px}
 
-/* Study chapters: process cards, tables, strips and score bars (from the retired Protocol chapter). */
+/* Study chapters: process cards, tables, strips and score bars. */
 .study{display:grid;grid-template-rows:1.18fr 1fr;gap:2.5vh;padding-bottom:2vh;min-height:0;font-variant-numeric:tabular-nums}
 .process,.result{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3vw}
 .process section,.result section{position:relative;min-width:0;padding:clamp(12px,1.3vw,28px);display:flex;flex-direction:column;gap:1.1vh}

@@ -1,5 +1,4 @@
-// Research dashboard bound to the interplane harness. Rendering helpers (create, link, workRow,
-// summary and preview panels) follow the original overview.js; data comes from harness verbs.
+// Research dashboard bound to the interplane harness; data comes from harness verbs.
 const $ = id => document.getElementById(id)
 const create = (tag, text, cls) => { const n = document.createElement(tag); if (text != null) n.textContent = text; if (cls) n.className = cls; return n }
 const link = (label, href) => { const a = create('a', label); a.href = href; return a }

@@ -2,8 +2,8 @@
 
 Two models are kept:
 
-* ``linear``  W+E logistic regression on final-block tokens (the archived
-  overlap baseline, 43.59% five-region Dice).
+* ``linear``  W+E logistic regression on final-block tokens (the overlap
+  baseline, 43.59% five-region Dice).
 * ``joint``   16-unit tanh head on block-6 tokens, trained with course weights
   on drawn rows, ranked-difficulty weights on unmarked rows and a centerline
   penalty (48.81% five-region Dice on the same nine drawings).

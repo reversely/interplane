@@ -1,8 +1,6 @@
-"""Science behind the verbs. All analysis runs on full-resolution source arrays.
-
-Built:   fields, view (native-resolution window onto a full field), triage (sites from the
-         joint segmentation with normal intensity profiles).
-Pending: counterparts and step (SBF-SEM plane registration and seeded ridge tracking).
+"""Science behind the case verbs: fields, view (native-resolution window onto a full field) and triage
+(sites from the joint segmentation with normal intensity profiles). All analysis runs on full-resolution
+source arrays. counterparts and step are not available and refuse.
 """
 import base64
 import json
@@ -88,7 +86,7 @@ class Backend:
         group = entry.get('group')
         rec = _models()['joint'].get(group)
         if rec is None or field not in rec['test']:
-            raise NotAvailable(f'{field} has no held-out joint head yet (46-field manifest extension pending)')
+            raise NotAvailable(f'{field} has no held-out joint head')
         return heads.Head.load(ROOT / rec['file'], 'tanh', 'middle'), rec['thresholds']['overlap']
 
     def scores(self, field):
@@ -164,7 +162,7 @@ class Backend:
                               segmentation=self.model, measurements=[m]))
         return sites
 
-    # ---------------------------------------------------------------- 3D (pending)
+    # ---------------------------------------------------------------- 3D
     def counterparts(self, site, cls, bounds):
         raise NotAvailable('SBF-SEM counterpart search needs the 3D engine (plane registration, '
                            'SBF segmentation) which is not built yet')

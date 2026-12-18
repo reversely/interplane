@@ -1,4 +1,4 @@
-/* Additions to the original overview.css for harness sections. */
+/* Harness sections of the dashboard. */
 .harness-section { margin: 48px 0; }
 .harness-section table { border-collapse: collapse; width: 100%; font-size: 14px; }
 .harness-section th, .harness-section td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #e3e6ee; vertical-align: top; }

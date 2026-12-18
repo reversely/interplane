@@ -56,9 +56,6 @@ in configuration and enforced in code, so a result means the same thing in every
 
 <p align="center"><img src="design/assets/contracts.png" width="100%" alt="Parties, definitions, permitted corrections, trials, held-out evaluation, budgets and record"></p>
 
-Figure sources are in [`design/figures/`](design/figures/); render with
-`uvx --with playwright python shot.py workflow computing contracts` from that folder.
-
 ## Quick start
 
 Requires Python 3.13 and [uv](https://docs.astral.sh/uv/).
@@ -94,8 +91,7 @@ walkthrough at `/presentation`.
 | `report_discovery` | Record a pattern the registry cannot explain |
 | `feed` | Ledger events |
 
-Full schemas in [`interplane/harness/tools.py`](interplane/harness/tools.py); the contract in
-[`design/CONTRACT.md`](design/CONTRACT.md).
+Full schemas in [`interplane/harness/tools.py`](interplane/harness/tools.py).
 
 ## Example result
 
@@ -121,7 +117,7 @@ interplane/harness/    contract, evaluator, ledger, MCP server
 config/                correction registry, vocabulary, verified inputs
 models/                segmentation heads
 web/                   workspace and presentation
-design/                scope, contract, decisions, demo guide
+design/                README figures and their sources
 ```
 
 ## Data

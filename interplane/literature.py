@@ -1,6 +1,6 @@
 """Valency MCP Bond literature search, through the Codex CLI's authenticated MCP connection.
 
-Ported from the earlier harness (archive: nomad_harness/valency.py). Read-only: public paper sources
+Read-only: public paper sources
 only, a declared result limit, and no model turn. OAuth material stays with the CLI.
 """
 import json

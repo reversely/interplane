@@ -1,6 +1,6 @@
 """Frozen DINOv2 ViT-S/14 tokens on a native-resolution tiling.
 
-Recipe (unchanged from the earlier benchmark so saved heads still apply):
+Recipe:
 448-pixel tiles, 224-pixel cores, 112-pixel reflected halo, replicated
 uint8 grayscale / 255 with ImageNet normalization. Only the 18 x 18 tokens
 that influence a core are kept, and they are sampled bilinearly on the

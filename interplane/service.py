@@ -1,6 +1,6 @@
 """interplane service (port 8788): the microscopy workspace and the harness, on one origin.
 
-Workspace (adapted from the sandbox microscopy desk; join, prediction and virtual-sectioning routes removed):
+Workspace:
   GET  /                                         workspace interface
   GET  /api/collections        POST /api/collections (Import: calibrated greyscale PNG/TIFF)
   GET  /api/<key>                                manifest, revision history, draft

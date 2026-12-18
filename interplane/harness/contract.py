@@ -1,4 +1,4 @@
-"""Role-checked case verbs, lifecycle and budgets (docs/CONTRACT.md sections 3 and 6).
+"""Role-checked case verbs, lifecycle and budgets.
 
 The harness, never the actor, issues measurement ids, enforces order and
 budgets, pauses cases for consultation and hands proposed rules to the

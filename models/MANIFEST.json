@@ -1,5 +1,5 @@
 {
- "note": "Fitted heads extracted 2026-12-17 before old run state was deleted. Group-held-out over the five regions; nine marked TEM fields; overlap-grid prediction.",
+ "note": "Fitted heads. Group-held-out over the five regions; nine marked TEM fields; overlap-grid prediction.",
  "we_overlap": {
   "T01": {
    "file": "models/we_overlap/T01.npz",

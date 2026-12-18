@@ -12,7 +12,5 @@ __pycache__/
 *.sqlite*
 *.webm
 *.mp4
-
-# Demo recordings show unpublished NOMAD images; keep local until the data owners agree.
 /design/demo/
 web/presentation/media/
