@@ -436,19 +436,9 @@ function spotlight(n) {
   document.querySelectorAll('#archSteps article').forEach((li, i) => li.classList.toggle('now', i === n - 1))
 }
 
-// The live workspace, loaded the first time its slide opens.
-async function openWorkspace() {
-  const frame = $('#workspace')
-  if (frame.src) return
-  const [first] = await (await fetch('/api/collections')).json()
-  const url = '/microscopy?' + new URLSearchParams({ ...(first ? { collection: first.id } : {}), view: 'serial' })
-  frame.src = $('#workspaceLink').href = url
-}
-
 function act({ action, chapter: c }) {
   cancelAnimationFrame(timer)
   const [kind, arg] = action.split(':')
-  if (sections[c] === 'researcher') openWorkspace().catch(console.error)
   if (kind === 'spot') spotlight(Number(arg))
   examples.forEach((e, i) => e.figure.classList.toggle('dim', kind === 'focus' && i !== Number(arg)))
   const view = $('#' + sections[c])

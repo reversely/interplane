@@ -8,7 +8,7 @@ export const STEPS = [
   ['interplane', 'spot:1'], ['interplane', 'spot:2'], ['interplane', 'spot:3'],
   ['interplane', 'spot:4'], ['interplane', 'spot:5'], ['interplane', 'spot:6'], ['contract'],
   ['run', 'reel'],
-  ['researcher'],
+  ['researcher', 'step:0'], ['researcher', 'step:1'],
   ['investigation', 'step:0'], ['investigation', 'step:1'], ['investigation', 'step:2'],
   ['investigation', 'step:3'], ['investigation', 'step:4'],
   ['evaluation', 'grow'], ['evaluation', 'objective']
