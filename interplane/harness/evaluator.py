@@ -17,7 +17,8 @@ from functools import lru_cache
 
 import numpy as np
 
-from .. import heads, morphology, rules, sources, training
+from .. import heads, morphology, rules, sources
+from .. import training as trainer
 from ..metrics import binary_metrics, region_mean
 from ..paths import ROOT, RUNS
 from .contract import NotAvailable
@@ -91,7 +92,7 @@ def header(kind, params, scope):
         entry = dict(fields=r['train'] if scope == 'training' else r['test'])
         if kind == 'retrain':
             for side, planes in (('rule', params['sbf_planes']), ('control', [])):
-                receipt = json.loads((training.folder(g, planes) / 'receipt.json').read_text())
+                receipt = json.loads((trainer.folder(g, planes) / 'receipt.json').read_text())
                 entry[side] = dict(head_sha256=receipt['head_sha256'], threshold=receipt['threshold'],
                                    sbf_planes=receipt['sbf_planes'], fit_seconds=receipt['seconds'])
         else:
@@ -144,9 +145,9 @@ def masks(kind, fold, field, params):
         out = []
         for planes in (params['sbf_planes'], []):
             label = f"retraining {fold} {'with SBF-SEM ' + ', '.join(planes) if planes else 'control'}"
-            _, receipt = training.cached_fit(fold, rec['train'], planes,
+            _, receipt = trainer.cached_fit(fold, rec['train'], planes,
                                              log=lambda m, label=label: _report(dict(step=label, detail=m)))
-            out.append(training.score_map(fold, planes, field) >= receipt['threshold'])
+            out.append(trainer.score_map(fold, planes, field) >= receipt['threshold'])
         return out[0], out[1]
     threshold = folds()[fold]['thresholds']['overlap']
     score = fold_map(fold, field)

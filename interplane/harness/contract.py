@@ -158,9 +158,10 @@ class Harness:
             raise HarnessError('Give a rationale of 10-400 characters')
         if parent is not None and self.ledger.get('trial', parent) is None:
             raise HarnessError(f'No trial {parent}')
-        for e in evidence:
-            if self.ledger.get('evidence', e) is None:
-                raise HarnessError(f'No evidence {e}')
+        for e in evidence:                            # an evidence id, or id.field to cite one measurement in it
+            record = self.ledger.get('evidence', e.split('.')[0])
+            if record is None or ('.' in e and e.split('.', 1)[1] not in record):
+                raise HarnessError(f'No evidence {e}; cite an evidence id such as "sbf" or a field such as "sbf.fragment_floor"')
         problem = derivation.check_rule(kind, params)
         if problem:
             raise HarnessError(problem)

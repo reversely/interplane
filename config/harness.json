@@ -26,7 +26,7 @@
     "profile_half_length_nm": 300
   },
   "study": {
-    "id": "registry-1",
+    "id": "registry-2",
     "note_id": "Each study keeps its own ledger at .state/harness/<id>.sqlite; start a new study by changing the id.",
     "trials": 48,
     "held_out_submissions": 2,

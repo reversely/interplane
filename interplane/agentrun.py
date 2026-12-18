@@ -14,7 +14,7 @@ import uuid
 
 from .paths import ROOT, RUNS
 
-FOLDER = RUNS / 'agent'
+FOLDER = RUNS / 'agent' / json.loads((ROOT / 'config' / 'harness.json').read_text())['study']['id']   # runs per study
 BRIEF = """You are the model role in the interplane harness. The data are human-lung TEM fields (2D) with
 expert drawings of the basal lamina, and a registered SBF-SEM stack (3D) with one expert-drawn plane.
 
@@ -24,7 +24,7 @@ scores; you decide what to try. You never see images or drawings, only measureme
 
 1. Read the registry (corrections) and the SBF-SEM evidence (evidence), and the trials already run.
 2. Run at most {trials} trials. Each must use a registered correction, and its rationale must say which
-   evidence sets its values. Prefer changes that help every fold over changes that help on average.
+   evidence sets its values (at most 400 characters). Prefer changes that help every fold over changes that help on average.
 3. Submit at most one correction for held-out scoring (submit_rule), only if its worst fold improved.
 4. Before each call, say in one sentence why. End with a report of at most five sentences: what you kept,
    what you rejected and why, the measured effect, and what remains unknown."""

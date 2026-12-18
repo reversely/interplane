@@ -85,3 +85,20 @@ def test_agent_runs_are_listed_and_only_one_runs_at_a_time(tmp_path, monkeypatch
     monkeypatch.setitem(agentrun._active, 'run-b', Busy())
     with pytest.raises(RuntimeError, match='already active'):
         agentrun.start(trials=4)
+
+
+def test_evaluator_reaches_the_training_module():
+    from interplane import training as module
+    assert evaluator.trainer is module and callable(evaluator.training)
+
+
+def test_unexpected_faults_answer_the_call_and_are_recorded(tmp_path, monkeypatch):
+    from interplane.harness import mcp_server
+    h = Harness('model', Ledger(tmp_path / 'l.sqlite'), backend=object())
+
+    def boom(**kwargs):
+        raise KeyError('broken')
+    monkeypatch.setattr(h, 'trials', boom)
+    reply = mcp_server.handle(h, dict(jsonrpc='2.0', id=7, method='tools/call', params=dict(name='trials', arguments={})))
+    assert reply['id'] == 7 and reply['result']['isError'] and 'fault' in reply['result']['content'][0]['text']
+    assert [e['verb'] for e in h.ledger.feed(0)] == ['fault']
