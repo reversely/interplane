@@ -1,19 +1,26 @@
-﻿import { volume } from './volume.js'
+import { volume } from './volume.js'
+import { buildStudy } from './study.js'
+import { SCRIPT, REEL } from './script.js'
 
 const $ = (selector) => document.querySelector(selector)
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)')
 const chapters = [
-  ['Introduction', 'Basement membrane segmentation',
-    'Can 3D structure from serial electron microscopy improve segmentation of basal lamina in human lung TEM images?'],
+  ['Introduction', 'Interplane: basement membrane segmentation across TEM and SBF-SEM',
+    'Transmission electron microscopy shows a two-dimensional section of a three-dimensional structure.'],
   ['TEM', 'Localization and boundary estimation',
-    'Transmission electron microscopy shows a 2D section. Move the gold line to compare local contrast with the supplied drawing.'],
+    'The membrane curves, fades, meets adjacent boundaries and is occasionally interrupted.'],
   ['Segmentation', 'Segmentation challenges'],
   ['SBF-SEM', 'Serial block-face scanning electron microscopy',
-    'At a separate lung site, optical flow tracks a drawing from face 0031 back through six earlier faces. Contour identity across depth remains unverified.'],
+    'Serial planes resolve ambiguous 2D appearances: faint stretches, adjacent bands and apparent gaps.'],
   ['Virtual sectioning', 'Virtual sectioning',
     'Tilt a plane through the surface estimated from seven contours. Depth is expanded for display because serial spacing is unknown.'],
-  ['Protocol', 'Predicting a hidden TEM interval',
-    'Can serial geometry improve a TEM mask? This test uses automatic serial patches, separate from the drawing-based 3D illustration.']
+  ['Interplane', 'The harness: examine in TEM, investigate in SBF-SEM, evaluate independently',
+    'An agent harness linking TEM and SBF-SEM observations to tested changes in segmentation.'],
+  ['Agent run', 'An autonomous run: filtering short fragments from the segmentation', ''],
+  ['Investigation', 'Artifact or short membrane?',
+    'Claude Opus 5.5 examines an existing segmentation of 46 TEM fields using a seven-plane SBF-SEM acquisition.'],
+  ['Evaluation', 'Independent evaluation',
+    'Changes are scored against the unmodified pipeline. Observations, trials and results are retained.']
 ]
 const challenges = [
   ['bend', 'Curvature', 'Compare a predicted bend with straight interpolation between flanks.'],
@@ -21,9 +28,10 @@ const challenges = [
   ['adjacent', 'Adjacent boundaries', 'Check that proposed edges follow the same band on both flanks.'],
   ['gap', 'Apparent gap', 'Preserve interruptions. A break in a drawing cannot establish an opening.']
 ]
-const sections = ['introduction', 'tem', 'segmentation', 'sbf-sem', 'virtual-section', 'protocol']
+const sections = ['introduction', 'tem', 'segmentation', 'sbf-sem', 'virtual-section', 'interplane', 'run', 'investigation', 'evaluation']
+const studies = ['interplane', 'run', 'investigation', 'evaluation']
 
-let chapter = 0, drawn = true, value = 31
+let beat = 0, cue = 0, chapter = 0, drawn = true, value = 31
 let study, renderVolume, start, request, traceStart
 const faces = []
 const frames = new Map()
@@ -32,7 +40,7 @@ const plate = mic.getContext('2d')
 const buttons = chapters.map(([name], i) => {
   const button = document.createElement('button')
   button.textContent = name
-  button.onclick = () => showChapter(i)
+  button.onclick = () => go(beats.findIndex(b => b.chapter === i))
   $('nav').append(button)
   return button
 })
@@ -278,8 +286,8 @@ function showChapter(index) {
   $('#description').hidden = grid
   $('#description').textContent = copy ?? ''
   $('#examples').hidden = $('#drawings').hidden = $('#key').hidden = !grid
-  $('#visual').hidden = grid || index === 5
-  $('#protocol').hidden = index !== 5
+  $('#visual').hidden = grid || index >= 5
+  studies.forEach((id, i) => { $('#' + id).hidden = index !== 5 + i })
   $('#inputs').hidden = index !== 0
   $('#sample').hidden = $('#intensity').hidden = index !== 1
   $('main').dataset.section = sections[index]
@@ -287,18 +295,16 @@ function showChapter(index) {
   $('main').classList.toggle('serial', serial)
   $('#stackTitle').hidden = $('#faceTitle').hidden = !serial
   $('#micrograph').hidden = $('#annotation').hidden = index !== 1 && !serial
-  $('#scene').hidden = $('#rotate').hidden = index === 1 || grid || index === 5
+  $('#scene').hidden = $('#rotate').hidden = index === 1 || grid || index >= 5
   buttons.forEach((button, i) => {
     if (i === chapter) button.setAttribute('aria-current', 'step')
     else button.removeAttribute('aria-current')
   })
-  $('#prev').disabled = index === 0
-  $('#forward').disabled = index === chapters.length - 1
   $('#profile').hidden = index !== 4
   $('#lamina').hidden = index === 4
   $('#stack').hidden = index !== 0
   $('#leaders').toggleAttribute('hidden', index === 4)
-  $('#slider').hidden = index < 3 || index === 5
+  $('#slider').hidden = index < 3 || index >= 5
   if (index === 0) $('#lamina').textContent = 'Basal lamina'
   drawn = true
   sampleColumn()
@@ -326,8 +332,8 @@ function invalidate() {
   if (study && !request) request = requestAnimationFrame(draw)
 }
 
-$('#prev').onclick = () => showChapter(chapter - 1)
-$('#forward').onclick = () => showChapter(chapter + 1)
+$('#prev').onclick = () => go(beat - 1)
+$('#forward').onclick = () => go(beat + 1)
 $('#slider input').oninput = (e) => {
   traceStart = -Infinity
   slider(Number(e.target.value))
@@ -350,76 +356,23 @@ document.onkeydown = (e) => {
 }
 
 function openSection() {
-  showChapter(Math.max(0, sections.indexOf(location.hash.slice(1))))
+  const i = Math.max(0, sections.indexOf(location.hash.slice(1)))
+  if (beats[beat].chapter !== i || !started) go(beats.findIndex(b => b.chapter === i))
 }
 window.addEventListener('hashchange', openSection)
-
-async function prepareProtocol(pilot) {
-  const field = await load('t38')
-  $('#context image').setAttribute('href', field.src)
-  $('#context path:last-child').setAttribute('d', pilot.edges.map(([row, a, b]) =>
-    `M${a + .5} ${row + .5}H${b + .5}`).join(''))
-  for (const { name, distance, weight } of pilot.references) {
-    const row = $('tbody').insertRow()
-    row.insertCell().textContent = name
-    const patch = await load(name.toLowerCase())
-    patch.alt = 'Aligned projection of ' + name
-    row.insertCell().append(patch)
-    row.insertCell().textContent = distance.toFixed(1) + ' nm'
-    row.insertCell().textContent = (weight * 100).toFixed(1) + '%'
-  }
-  for (const [key, label] of [
-    ['geometry', 'Frozen prediction'], ['image', 'Original mask'],
-    ['guided_geometry', 'Refined mask'], ['drawing', 'Drawing']
-  ]) {
-    const mask = pilot.masks[key]
-    const canvas = document.createElement('canvas')
-    canvas.width = mask[0].length
-    canvas.height = mask.length
-    const ctx = canvas.getContext('2d')
-    ctx.fillStyle = key === 'drawing' ? '#85f5d2' : key === 'geometry' ? '#ffd395' : '#c9e2fa'
-    mask.forEach((row, y) => row.forEach((v, x) => { if (v) ctx.fillRect(x, y, 1, 1) }))
-    const strip = document.createElement('div')
-    strip.append(label, canvas)
-    $('#strips').append(strip)
-  }
-  $('#sampleSize').textContent = `Only ${pilot.marked} of ${pilot.paired} windows contained drawn pixels.`
-  const sites = Object.entries(pilot.windows)
-  const header = $('#windows').createTHead().insertRow()
-  for (const name of ['Window', ...Object.keys(pilot.windows)]) {
-    const th = document.createElement('th')
-    th.textContent = name
-    header.append(th)
-  }
-  const body = $('#windows').createTBody()
-  for (let i = 0; i < sites[0][1].length; i++) {
-    const row = body.insertRow()
-    row.insertCell().textContent = i + 1
-    for (const [, counts] of sites) {
-      const cell = row.insertCell()
-      cell.textContent = counts[i]
-      if (counts[i]) cell.className = 'marked'
-    }
-  }
-  for (const [key, label] of [
-    ['linear', 'Straight interpolation'], ['tem', 'TEM library'], ['geometry', 'Serial geometry'],
-    ['image', 'Original mask'], ['guided_geometry', 'Refined mask']
-  ]) {
-    const score = pilot.dice[key] * 100
-    $('#scores').insertAdjacentHTML('beforeend',
-      `<div>${label}<span><b style="width:${score}%"></b></span><strong>${score.toFixed(2)}%</strong></div>`)
-  }
-}
 
 async function init() {
   openSection()
   const data = window.embeddedStudy?.data ?? (await (await fetch('/presentation/data/study.json')).json())
+  const record = window.embeddedStudy?.harness ?? (await (await fetch('/presentation/data/harness.json')).json())
   await Promise.all([
-    prepareProtocol(window.embeddedStudy?.pilot ?? (await (await fetch('/presentation/data/pilot.json')).json())),
     ...data.traces.map(async (_, i) => { faces[i] = await load(31 - i) }),
     ...Object.keys(data.tem).map(prepareTEM)
   ])
   study = data
+  buildStudy(record, { field: frames.get('field'), face: faces[0], trace: data.traces[0] })
+  $('#reelMeta').textContent = $('#ledgerNote').textContent
+  act(beats[beat])
   sampleColumn()
   start = traceStart = performance.now()
   invalidate()
@@ -432,6 +385,84 @@ async function init() {
     $('#message').textContent = 'The 3D view needs WebGL 2. TEM images and single faces remain available.'
   }
 }
+
+// Narration: every passage of the script, with the chapter it shows and what the visual does.
+const beats = SCRIPT.flatMap((passages, p) => passages.map(([text, key, action = '']) =>
+  ({ p, text, chapter: sections.indexOf(key), action })))
+const rail = $('#captions')
+SCRIPT.forEach((passages, p) => {
+  const para = document.createElement('p')
+  passages.forEach(() => para.append(document.createElement('span')))
+  rail.append(para)
+})
+const spans = [...rail.querySelectorAll('span')]
+beats.forEach((b, i) => {
+  spans[i].textContent = b.text
+  spans[i].onclick = () => go(i)
+})
+
+let timer, started = false
+function animate(from, to, ms, each) {
+  cancelAnimationFrame(timer)
+  if (reduceMotion.matches) return each(to)
+  const t0 = performance.now()
+  const tick = (now) => {
+    const k = Math.min(1, (now - t0) / ms)
+    each(Math.round(from + (to - from) * (1 - (1 - k) ** 2)))
+    if (k < 1) timer = requestAnimationFrame(tick)
+  }
+  timer = requestAnimationFrame(tick)
+}
+function setSlider(n) {
+  traceStart = -Infinity
+  slider(n)
+  invalidate()
+}
+
+const video = $('#reel')
+function playReel(i) {
+  cue = i % REEL.length
+  const [from, , caption] = REEL[cue]
+  $('#reelChip').textContent = caption
+  document.querySelectorAll('#reelSteps li').forEach((li, j) => li.classList.toggle('now', j === cue))
+  video.currentTime = from
+  video.playbackRate = 1.25
+  if (!reduceMotion.matches) video.play().catch(() => {})
+}
+video.ontimeupdate = () => {
+  if (video.currentTime >= REEL[cue][1]) playReel(cue + 1)
+}
+
+function act({ action, chapter: c }) {
+  cancelAnimationFrame(timer)
+  const [kind, arg] = action.split(':')
+  examples.forEach((e, i) => e.figure.classList.toggle('dim', kind === 'focus' && i !== Number(arg)))
+  const view = $('#' + sections[c])
+  view?.querySelectorAll('.process > section').forEach((card, i) =>
+    card.classList.toggle('pending', kind === 'cards' ? i >= Number(arg) : false))
+  view?.classList.toggle('literature', kind === 'literature')
+  $('#evaluation').classList.toggle('grown', kind === 'grow' || kind === 'objective')
+  $('#evaluation').classList.toggle('closing', kind === 'objective')
+  if (kind === 'sweep') animate(31, 25, 4200, setSlider)
+  if (kind === 'drawn') animate(value, 31, 900, setSlider)
+  if (kind === 'tilt') animate(-30, 30, 5200, setSlider)
+  if (kind === 'reel') { if (video.paused || cue === 0 && video.currentTime < 1) playReel(cue) }
+  else video.pause()
+}
+
+function go(i) {
+  if (i < 0 || i >= beats.length) return
+  const b = beats[i]
+  beat = i
+  if (b.chapter !== chapter || !started) showChapter(b.chapter)
+  started = true
+  spans.forEach((span, j) => { span.className = j < i ? 'past' : j === i ? 'now' : '' })
+  rail.querySelectorAll('p').forEach((para, p) => para.classList.toggle('current', p === b.p))
+  $('#prev').disabled = i === 0
+  $('#forward').disabled = i === beats.length - 1
+  if (study) act(b)
+}
+
 init().catch((error) => {
   $('#message').textContent = 'Could not load the reference images. Reload to try again.'
   console.error(error)

@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" role="img" aria-label="The Interplane harness: an agent examines TEM predictions, investigates in SBF-SEM and proposes a correction; the harness freezes it, scores it once on held-out regions against the unmodified pipeline and records every step in a hash-chained ledger.">
+  <style>
+    text{font-family:-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;fill:#f5f8f8}
+    .h{font-size:22px;font-weight:650;letter-spacing:-.3px}
+    .p{font-size:15px;fill:#bcc9d1}
+    .k{font-size:13px;fill:#bcc9d1;letter-spacing:1.6px;font-weight:600}
+    .m{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:14px}
+    .a{stroke:#bcc9d1;stroke-width:1.5;fill:none;marker-end:url(#arrow)}
+  </style>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#bcc9d1"/></marker>
+  </defs>
+  <rect width="1200" height="560" fill="#091015"/>
+
+  <!-- Agent -->
+  <rect x="400" y="28" width="400" height="74" fill="#ffffff08" stroke="#ffffff30"/>
+  <text x="600" y="58" text-anchor="middle" class="h">Agent</text>
+  <text x="600" y="83" text-anchor="middle" class="p">Claude Opus 5.5 decides what to try, and why</text>
+  <text x="600" y="134" text-anchor="middle" class="k">MCP TOOLS: CORRECTIONS, EVIDENCE, FOLLOW, TRIAL, SUBMIT_RULE, LITERATURE</text>
+  <path class="a" d="M470 102 L230 172"/><path class="a" d="M600 102 L600 172"/><path class="a" d="M730 102 L970 172"/>
+
+  <!-- Three stages, as in the presentation -->
+  <rect x="40" y="176" width="340" height="190" fill="#102421"/><rect x="40" y="176" width="340" height="3" fill="#85f5d2"/>
+  <text x="64" y="216" class="h">Examine predictions</text>
+  <text x="64" y="246" class="p">TEM: 46 fields, 9 annotated</text>
+  <text x="64" y="272" class="p">Where the existing segmentation</text>
+  <text x="64" y="294" class="p">fails: faint stretches, adjacent</text>
+  <text x="64" y="316" class="p">bands, short fragments, gaps.</text>
+
+  <rect x="430" y="176" width="340" height="190" fill="#132333"/><rect x="430" y="176" width="340" height="3" fill="#a7cbef"/>
+  <text x="454" y="216" class="h">Investigate in SBF-SEM</text>
+  <text x="454" y="246" class="p">7 registered serial planes</text>
+  <text x="454" y="272" class="p">Follow the membrane through</text>
+  <text x="454" y="294" class="p">depth; measure run lengths and</text>
+  <text x="454" y="316" class="p">whether gaps are openings.</text>
+
+  <rect x="820" y="176" width="340" height="190" fill="#29231c"/><rect x="820" y="176" width="340" height="3" fill="#ffd395"/>
+  <text x="844" y="216" class="h">Evaluate independently</text>
+  <text x="844" y="246" class="p">Training folds, then held-out once</text>
+  <text x="844" y="272" class="p">Frozen by SHA-256 before scoring,</text>
+  <text x="844" y="294" class="p">against the unmodified pipeline.</text>
+  <text x="844" y="316" class="p">The harness scores, not the agent.</text>
+
+  <path class="a" d="M384 271 L424 271"/><path class="a" d="M774 271 L814 271"/>
+  <path class="a" d="M990 370 C990 420 210 420 210 374" stroke-dasharray="4 5"/>
+  <text x="600" y="414" text-anchor="middle" class="p">evidence from 3D becomes a tested change in 2D</text>
+
+  <!-- Ledger -->
+  <rect x="40" y="448" width="1120" height="84" fill="#ffffff06" stroke="#ffffff30"/>
+  <text x="64" y="480" class="h">Ledger</text>
+  <text x="64" y="508" class="p">Every call, observation, trial and score, hash-chained. Researchers inspect decisions and answer consultations.</text>
+  <g class="m" fill="#85f5d2">
+    <text x="1136" y="480" text-anchor="end" style="fill:#85f5d2">b67a3189f4a6</text>
+  </g>
+</svg>

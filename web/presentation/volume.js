@@ -1,4 +1,4 @@
-﻿import * as T from '/three.module.min.js'
+﻿import * as T from 'three'
 
 const V = T.Vector3
 const { clamp, smoothstep } = T.MathUtils

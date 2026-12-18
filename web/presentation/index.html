@@ -1,13 +1,22 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#060d12">
-  <title>Basement membrane segmentation | INTERPLANE</title>
+  <title>Interplane: basement membrane segmentation across TEM and SBF-SEM</title>
   <link rel="icon" href="/interplane.svg">
   <link rel="preload" href="/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/presentation/story.css">
+  <script type="importmap">
+  {
+    "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js" },
+    "integrity": {
+      "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js": "sha384-G204cH8yiGRBsIeOd0ayBXn7MSDuf0X5To614xt+2b1ApqNUxAWn/XqL8Xilauyd",
+      "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.core.min.js": "sha384-Aa12tAyxIBJJAFu3qP8FVQCMM0U5JQGdmu9Plhyw4kRdmajEzNw8jChNzDqgEu9x"
+    }
+  }
+  </script>
   <script type="module" src="/presentation/story.js"></script>
 </head>
 <body>
@@ -20,15 +29,13 @@
     <button id="fullscreen" title="Full screen (F)">Full screen</button>
   </div>
 </header>
+<aside id="captions" aria-label="Narration"></aside>
 <main>
   <article>
     <div id="narrative" aria-live="polite">
       <h1></h1>
       <p id="description"></p>
-      <div id="inputs" hidden>
-        <div><strong>TEM</strong><span>9 annotated fields</span>Locate basal lamina in 2D.</div>
-        <div><strong>SBF-SEM</strong><span>7 consecutive faces</span>Estimate local surface geometry.</div>
-      </div>
+      <p id="inputs" class="byline" hidden>Shereen Lee<br><span>University of British Columbia</span></p>
     </div>
     <div id="key" hidden>
       <span class="both">Overlap</span><span class="onlyDrawing">Drawing only</span><span class="onlyModel">Model only</span>
@@ -82,47 +89,112 @@
       <label id="slider" hidden><span></span><input type="range"><output></output></label>
     </div>
   </section>
-  <section id="protocol" hidden aria-label="Withheld interval study">
+  <section id="interplane" class="study" hidden aria-label="The Interplane harness">
     <div class="process">
       <section>
-        <h2>Withhold a TEM interval</h2>
-        <p>Use flanks 50–100 nm from centre. Exclude intervening rows from matching.</p>
-        <div id="context">
-          <svg viewBox="0 0 73 37" role="img" aria-label="T38-1 with flanking edge pairs and a masked central strip">
-            <image width="73" height="37"/>
-            <path fill="#0c151e" d="M0 13H73V24H0Z"/>
-            <path stroke="#7cfad6" stroke-width=".5"/>
-          </svg>
-          <span>Hidden target ±20 nm</span>
-        </div>
-        <div class="caption">T38-1 <span>Flank edge pairs</span></div>
+        <h2>Examine predictions</h2>
+        <p>Full-field segmentation, measured against expert drawings.</p>
+        <div class="context"><canvas id="harnessTem" aria-label="TEM T11 with the expert drawing"></canvas></div>
+        <div class="caption">TEM T11 <span>Expert drawing</span></div>
       </section>
       <section>
-        <h2>Rank virtual sections</h2>
-        <p>Keep one pose per serial patch. Weight three closest matches by flank error.</p>
-        <table aria-label="Top three matches for T38-1">
-          <thead><tr><th>Patch</th><th>Section</th><th>Error</th><th>Weight</th></tr></thead>
-          <tbody></tbody>
+        <h2>Investigate in SBF-SEM</h2>
+        <p>Plane registration and membrane measurements.</p>
+        <div class="context"><canvas id="harnessSbf" aria-label="SBF-SEM plane 0031 with the expert drawing"></canvas></div>
+        <div class="caption">SBF-SEM 0031 <span>Expert drawing</span></div>
+      </section>
+      <section>
+        <h2>Evaluate independently</h2>
+        <p>Frozen before scoring; held-out regions; unmodified pipeline as control.</p>
+        <div class="strips" id="harnessStrips"></div>
+      </section>
+    </div>
+    <div class="result">
+      <section>
+        <h2>Agent tools</h2>
+        <table class="verbs" aria-label="Tools the agent can call and what the harness enforces">
+          <thead><tr><th>Tool</th><th>Function</th></tr></thead>
+          <tbody>
+            <tr><td>corrections</td><td>Lists documented corrections</td></tr>
+            <tr><td>evidence</td><td>Measures the SBF-SEM planes</td></tr>
+            <tr><td>trial</td><td>Scores a change on training regions</td></tr>
+            <tr><td>submit_rule</td><td>Freezes a change; scores held-out regions once</td></tr>
+          </tbody>
         </table>
       </section>
       <section>
-        <h2>Test frozen predictions</h2>
-        <p>Lock predictions and controls before revealing TEM pixels. Test edge support separately.</p>
-        <div id="strips"></div>
+        <h2>Ledger</h2>
+        <p id="ledgerNote"></p>
+        <table class="windows" id="ledger" aria-label="Recorded steps of the run"></table>
       </section>
     </div>
-    <div id="result">
+  </section>
+  <section id="run" class="study" hidden aria-label="Recorded agent run">
+    <figure class="reel">
+      <video id="reel" muted playsinline preload="auto" src="/presentation/media/registry-6.webm"></video>
+      <figcaption><span id="reelChip"></span><small id="reelMeta"></small></figcaption>
+    </figure>
+    <aside class="reelGuide">
+      <p>Screen recording of the Interplane workspace during one unassisted run. The agent was given the 46 TEM fields, the existing segmentation and the SBF-SEM block, and asked to improve membrane measurement using only documented corrections.</p>
+      <ol id="reelSteps">
+        <li><b>Read the evidence.</b> Registry of corrections, SBF-SEM run lengths (floor 476 nm), earlier trials.</li>
+        <li><b>Trial on training regions.</b> Each change is scored in five folds against the unmodified pipeline.</li>
+        <li><b>Compare trials.</b> Minimum size alone, two hysteresis settings, retraining on SBF-SEM 0031.</li>
+        <li><b>Submit.</b> The agent freezes its best passing trial and states why.</li>
+        <li><b>Held-out score.</b> Computed once by the harness: Dice +0.55 points, interruption error 16.7 to 1.6 per 10 µm.</li>
+        <li><b>Ledger.</b> Every call, trial and score, hash-chained.</li>
+        <li><b>Inspect T17.</b> Removed fragments in red, added membrane in green.</li>
+        <li><b>Inspect T46.</b> A faint stretch removed with the fragments: the correction is not free.</li>
+      </ol>
+      <p class="note">Across six recorded runs, retraining was rejected every time and interruption error fell to 1.6 to 1.7 per 10 µm in each.</p>
+    </aside>
+  </section>
+  <section id="investigation" class="study" hidden aria-label="An investigation of short membrane stretches">
+    <div class="process">
       <section>
-        <h2>Pooled Dice against drawings</h2>
-        <div id="scores"></div>
+        <h2>Membrane run lengths</h2>
+        <p id="runsNote"></p>
+        <div class="context"><canvas id="runs" aria-label="Length of each unbroken run of the drawn membrane, longest first"></canvas></div>
+        <div class="caption">SBF-SEM 0031 runs <span class="floorKey">Below the floor</span></div>
       </section>
       <section>
-        <h2>Drawn pixels per window</h2>
-        <p id="sampleSize"></p>
-        <table id="windows" aria-label="Drawn pixel count in each development window"></table>
-        <p>Geometry guidance did not improve overlap. All four automatic masks tracked to face 0031 missed its drawing. Verify serial localization before measuring morphology.</p>
+        <h2>Filtering rule</h2>
+        <p>Trials on training regions.</p>
+        <table aria-label="Trials">
+          <thead><tr><th>Trial</th><th>Change</th><th>Mean</th><th>Worst</th></tr></thead>
+          <tbody id="trials"></tbody>
+        </table>
+      </section>
+      <section>
+        <h2>Held-out evaluation</h2>
+        <p>Best trial, frozen and scored once.</p>
+        <div class="strips" id="outcome"></div>
       </section>
     </div>
+    <div class="result">
+      <section>
+        <h2>Rationale <span id="reasonTrial"></span></h2>
+        <blockquote id="reason"></blockquote>
+      </section>
+      <section>
+        <h2>Literature</h2>
+        <p>Literature retrieval through Valency MCP Bond.</p>
+        <p id="citations"></p>
+      </section>
+    </div>
+  </section>
+  <section id="evaluation" class="study" hidden aria-label="Independent evaluation">
+    <div class="result twin">
+      <section>
+        <h2>Held-out Dice <span>control and corrected</span></h2>
+        <div class="scores" id="dice"></div>
+      </section>
+      <section>
+        <h2>Interruptions per 10 µm <span>segmentation, corrected, drawing</span></h2>
+        <table class="windows" id="interruptions" aria-label="Interruptions per 10 micrometres in each held-out field"></table>
+      </section>
+    </div>
+    <p class="objective">Aim: a repeatable method for using complementary imaging to improve morphological measurement.</p>
   </section>
   <div id="message" role="status">Loading micrographs…</div>
 </main>
@@ -144,9 +216,10 @@
   <p>Seven 1,024 × 960 px crops of faces 0025–0031 at 7 nm per pixel. Only 0031 has a drawing. We traced its centre and estimated the other six contours by following local image motion. The shaded sheet interpolates these estimates. Its identity across depth is unverified.</p>
   <h3>Virtual sectioning</h3>
   <p>The gold line is the intersection of a virtual plane and the model. The spacing between faces is unknown, so we expand depth for display. Tilt angles refer to this display geometry. The section makes no prediction about the TEM sites.</p>
-  <h3>Withheld interval study</h3>
-  <p>Automatic study fe6bf521 used independent serial patches with an assumed 70 nm step. T38-1 shows 400 nm across, with rows within 30 nm of centre masked. Ranking error combines flank residuals with a missing-data penalty. Weights measure relative agreement. Five target stations are shown as expanded rows. Only 5 of 36 evaluated sites contained drawn pixels. Pooled scores apply to those 36 windows, separate from the challenge crops.</p>
-  <p><a href="/method">Research method →</a> &nbsp; <a href="/method/evidence">Evidence map →</a></p>
+  <h3>Interplane study</h3>
+  <p id="studySource">Study records are copied from the harness ledger by <code>scripts/export_presentation.py</code>.</p>
+  <p>Training-region scores guide the agent; only the held-out score is evidence. Nine drawn fields in five regions, one SBF-SEM sample and one drawn plane: effects use equal region weights and no confidence interval is claimed. The per-site 3D tracker is not built yet.</p>
+  <p><a href="/">Dashboard →</a> &nbsp; <a href="/microscopy?view=study">Run the loop →</a></p>
 </dialog>
 </body>
 </html>
