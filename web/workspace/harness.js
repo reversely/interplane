@@ -235,10 +235,11 @@ export function studyView(ctx) {
 
   async function showResults(trials, evaluations, progressNote) {
     trialBox.replaceChildren()
-    if (!trials.length && !progressNote) el('p', 'No trials yet', trialBox).className = 'empty'
+    if (!trials.length && !progressNote) { el('p', 'No trials yet', trialBox).className = 'empty' }
     const top = Math.max(0.005, ...trials.map(t => Math.abs(t.mean_dice_change)), ...trials.map(t => Math.abs(t.worst_fold_dice_change)))
     const grid = el('div', '', trialBox)
     grid.className = 'trials'
+    grid.hidden = !trials.length
     for (const h of ['#', 'Correction', 'Mean', 'Worst fold', 'Verdict']) el('span', h, grid).className = 'th'
     for (const t of [...trials].reverse()) {
       el('span', String(t.number), grid).className = 'num'

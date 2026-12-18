@@ -13,3 +13,4 @@
 #ledgerRows .model strong { color: #5a4bd1; } #ledgerRows .harness strong { color: #0f7a55; } #ledgerRows .researcher strong { color: #a15c00; }
 .wins { color: #5b6275; font-size: 13px; }
 .image-previews { grid-template-columns: repeat(4, minmax(160px, 1fr)); }
+.image-previews .preview-empty{height:auto;aspect-ratio:1/1}

@@ -52,12 +52,12 @@ class Harness:
         if actor not in ROLE_VERBS:
             raise HarnessError(f'Unknown role {actor!r}')
         self.actor = actor
-        self.ledger = ledger or Ledger(STATE / 'harness' / 'ledger.sqlite')
+        self.bounds, self.vocab = _config()
+        self.ledger = ledger or Ledger(STATE / 'harness' / f"{self.bounds['study']['id']}.sqlite")
         if backend is None:
             from .backends import Backend
             backend = Backend()
         self.backend = backend
-        self.bounds, self.vocab = _config()
 
     # ------------------------------------------------------------ dispatch
     def call(self, verb, **kwargs):

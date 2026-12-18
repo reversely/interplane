@@ -28,6 +28,7 @@ scores; you decide what to try. You never see images or drawings, only measureme
 3. Submit at most one correction for held-out scoring (submit_rule), only if its worst fold improved.
 4. Before each call, say in one sentence why. End with a report of at most five sentences: what you kept,
    what you rejected and why, the measured effect, and what remains unknown."""
+RUN_TOOLS = ('corrections', 'evidence', 'trial', 'trials', 'submit_rule', 'evaluations')   # the study, nothing else
 _lock = threading.Lock()
 _active = {}
 
@@ -43,7 +44,7 @@ def start(trials=6, max_turns=40, model=None):
         FOLDER.mkdir(parents=True, exist_ok=True)
         log = (FOLDER / f'{run}.jsonl').open('w', encoding='utf-8')
         cmd = [exe, '-p', BRIEF.format(trials=trials), '--mcp-config', str(ROOT / '.mcp.json'),
-               '--strict-mcp-config', '--allowedTools', 'mcp__interplane',
+               '--strict-mcp-config', '--allowedTools', ','.join(f'mcp__interplane__{v}' for v in RUN_TOOLS),
                '--disallowedTools', 'Bash,Edit,Write,Read,Glob,Grep,WebFetch,WebSearch,Agent,NotebookEdit',
                '--output-format', 'stream-json', '--verbose', '--max-turns', str(max_turns)]
         if model:

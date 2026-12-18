@@ -85,3 +85,4 @@
 #studyView .events .seq { color: #6f8291; }
 #studyView .events small { grid-column: 2 / 4; color: var(--muted); }
 #studyView .events .by-model strong { color: #b5acff; } #studyView .events .by-harness strong { color: var(--pos); } #studyView .events .by-researcher strong { color: var(--amber); }
+#studyView .trials[hidden] { display: none; }

@@ -97,7 +97,7 @@ function showImagePreviews() {
       note.append(create('strong', field + ': ' + percent(f.control_dice) + ' → ' + percent(f.rule_dice)), create('small', changes(f.rule_dice - f.control_dice) + ' on this held-out field'))
       summary.append(note)
     }
-  } else summary.append(create('small', 'No frozen rule yet · run the loop'))
+  } else summary.append(create('small', 'No correction scored on held-out images yet · start a run'))
   summary.hidden = false
   if (!r) return
   const tile = layer => `/api/${key}/tile/${field}/${layer}/${r.levels}/0/0`
@@ -106,7 +106,7 @@ function showImagePreviews() {
   const panels = [
     ['Original image', 'Field ' + field + ' · ' + r.pitch[0].toFixed(3) + ' nm/px', [tile('array')]],
     ['Joint · control', e?.fields[field] ? 'Dice ' + percent(e.fields[field].control_dice) : 'Rule off', [tile('array'), overlay()]],
-    ['Rule · ' + (e?.rule || 'none'), e?.fields[field] ? 'Dice ' + percent(e.fields[field].rule_dice) + ' · green added · red removed' : 'Submit a rule first', e ? [tile('array'), overlay(e.trial)] : null],
+    ['Corrected' + (e ? ' · ' + e.rule : ''), e?.fields[field] ? 'Dice ' + percent(e.fields[field].rule_dice) + ' · green added · red removed' : 'No correction submitted yet', e ? [tile('array'), overlay(e.trial)] : null],
     ['Drawing', r.drawing ? 'Supplied reference' : 'No drawing', r.drawing ? [tile('array'), tile('drawing')] : null],
   ]
   $('imagePreviews').replaceChildren(...panels.map(([title, sub, layers]) => {
