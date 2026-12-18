@@ -475,8 +475,10 @@ function act({ action, chapter: c }) {
   if (kind === 'spot') spotlight(Number(arg))
   examples.forEach((e, i) => e.figure.classList.toggle('dim', kind === 'focus' && i !== Number(arg)))
   const view = $('#' + sections[c])
-  view?.querySelectorAll('[data-step]').forEach((el) =>
-    el.classList.toggle('pending', kind === 'step' && Number(el.dataset.step) > Number(arg)))
+  view?.querySelectorAll('[data-step]').forEach((el) => {
+    el.classList.toggle('pending', kind === 'step' && Number(el.dataset.step) > Number(arg))
+    el.classList.toggle('past', kind === 'step' && Number(el.dataset.step) < Number(arg))
+  })
   $('#evaluation').classList.toggle('grown', kind === 'grow' || kind === 'objective')
   $('#evaluation').classList.toggle('closing', kind === 'objective')
   if (kind === 'sweep') animate(31, 25, 4200, setSlider)
