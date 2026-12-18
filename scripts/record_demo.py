@@ -4,18 +4,33 @@ Run with the service up (python -m interplane serve):
     uvx --with playwright python scripts/record_demo.py [--trials 4] [--replay]
 Clicks Start run and records the real run as it happens (headless Claude Code in the model role over
 MCP; the harness retrains, scores and decides). --replay records the latest run without starting one.
-System Chrome, temporary profile. Writes design/demo/: a .webm recording, one screenshot per step and
-steps.json with captions and timestamps.
+System Chrome, temporary profile. Writes design/demo/: run.webm, one screenshot per step and steps.json
+with captions and timestamps. An earlier recording there is moved to .state/archive/demo-<time>/ first.
 """
 import argparse
 import json
+import shutil
 import time
 import urllib.request
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
 
-OUT = Path(__file__).resolve().parents[1] / 'design' / 'demo'
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / 'design' / 'demo'
+
+
+def retire_earlier():
+    """Move an earlier recording out of the way, so the folder holds one run only. Never deletes."""
+    if OUT.exists() and any(OUT.iterdir()):
+        stamp = time.strftime('%Y%m%d-%H%M%S', time.localtime((OUT / 'steps.json').stat().st_mtime
+                                                             if (OUT / 'steps.json').exists() else time.time()))
+        target = ROOT / '.state' / 'archive' / f'demo-{stamp}'
+        while target.exists():
+            target = target.with_name(target.name + '-1')
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.move(str(OUT), str(target))
+        print(f'earlier recording moved to {target.relative_to(ROOT)}', flush=True)
 
 
 def main():
@@ -25,7 +40,8 @@ def main():
     p.add_argument('--trials', type=int, default=4, choices=(3, 4, 6, 8))
     p.add_argument('--timeout', type=int, default=3600)
     args = p.parse_args()
-    OUT.mkdir(parents=True, exist_ok=True)
+    retire_earlier()
+    OUT.mkdir(parents=True)
     collections = json.load(urllib.request.urlopen(args.base + '/api/collections'))
     key = next(c['id'] for c in collections if c['title'].startswith('Human lung'))
     steps = []
@@ -84,9 +100,11 @@ def main():
                 page.wait_for_timeout(1000)
                 step(f'field-{field}', f'{field} ({label}) with the submitted correction: red removed, green added, orange corrected outline')
         ctx.close()
-        video = page.video.path()
+        page.video.save_as(str(OUT / 'run.webm'))
+        page.video.delete()
         browser.close()
-    (OUT / 'steps.json').write_text(json.dumps(dict(video=str(Path(video).relative_to(OUT)), steps=steps), indent=1))
+    (OUT / 'video').rmdir()                          # empty once the recording is saved as run.webm
+    (OUT / 'steps.json').write_text(json.dumps(dict(video='run.webm', steps=steps), indent=1))
 
 
 if __name__ == '__main__':
