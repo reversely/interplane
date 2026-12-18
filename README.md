@@ -6,8 +6,6 @@
 
 ### An Agent Harness for Cross-Modal Electron Microscopy
 
-Shereen Lee, University of British Columbia
-
 </div>
 
 Interplane is an agent harness that enables AI models to autonomously navigate between transmission
