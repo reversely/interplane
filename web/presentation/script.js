@@ -15,12 +15,12 @@ export const STEPS = [
 
 // Highlights of the recorded run (study registry-6), as [start s, end s, caption] in the screen recording.
 export const REEL = [
-  [7.5, 13.5, 'The agent reads the correction registry, the SBF-SEM evidence and earlier trials'],
+  [7.5, 13.5, 'Agent reads the correction registry, SBF-SEM evidence and earlier trials'],
   [17.5, 27.5, 'Trials run on training regions; each is scored fold by fold against the unmodified pipeline'],
   [33.5, 42.5, 'Every trial is recorded with its reason, mean change and worst region'],
-  [54.0, 61.0, 'The agent submits its best passing trial and reports what it kept and rejected'],
+  [54.0, 61.0, 'Agent submits its best passing trial and reports what it kept and rejected'],
   [61.0, 63.9, 'Held-out regions, scored once: Dice and measurements before and after'],
-  [63.9, 65.8, 'The ledger: every call, trial and score, hash-chained'],
+  [63.9, 65.8, 'Ledger: every call, trial and score, hash-chained'],
   [65.8, 68.8, 'T17 with the correction: removed fragments in red, added membrane in green'],
   [68.8, 72.0, 'T46: faint membrane removed with the fragments']
 ]

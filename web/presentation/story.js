@@ -11,7 +11,7 @@ const chapters = [
   ['Segmentation', 'Segmentation challenges'],
   ['SBF-SEM', 'Serial block-face electron microscopy'],
   [null, 'Virtual sectioning'],
-  ['The harness', 'The harness: an agent between two imaging modalities'],
+  ['Harness', 'Harness: an agent between two imaging modalities'],
   [null, 'A recorded run'],
   ['Researchers', 'Researcher interaction'],
   ['Experiment', 'Artifact or short membrane?'],
@@ -381,7 +381,7 @@ async function init() {
   } catch (error) {
     console.error(error)
     $('#scene').append($('#message'))
-    $('#message').textContent = 'The 3D view needs WebGL 2. TEM images and single faces remain available.'
+    $('#message').textContent = '3D view needs WebGL 2. TEM images and single faces remain available.'
   }
 }
 

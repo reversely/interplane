@@ -29,7 +29,7 @@ discovery of previously unrecognized morphological patterns.
 
 ## How it works
 
-### The loop
+### Workflow
 
 The agent starts from the existing segmentation of the TEM fields (A) and the places it struggles
 (B). It takes those questions into the registered SBF-SEM planes, where the drawn membrane gives
@@ -40,7 +40,7 @@ is recorded for the researcher (F).
 
 <p align="center"><img src="design/assets/workflow.png" width="100%" alt="The loop: TEM input and uncertainties, SBF-SEM investigation, candidate rule and training trials, held-out evaluation, ledger"></p>
 
-### The system
+### System architecture
 
 Two processes front one harness. `interplane mcp` serves the agent's tools over stdio;
 `interplane serve` serves the researcher's browser and spawns headless Claude Code runs. Both call
@@ -50,7 +50,7 @@ literature comes from Valency MCP Bond.
 
 <p align="center"><img src="design/assets/computing.png" width="100%" alt="Components, processes, data stores and external services"></p>
 
-### The contract
+### Contract and definitions
 
 The agent decides what to try; the harness decides how it is judged. Roles, measurement
 definitions, permitted corrections, the trial and held-out rules, budgets and the record are fixed
