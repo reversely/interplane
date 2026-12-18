@@ -31,13 +31,13 @@ scores; you decide what to try. You never see images or drawings, only measureme
 4. Back to 2D: run at most {trials} trials. Each must use a registered correction; its rationale (at most
    400 characters) says which evidence sets its values, and evidence cites the ids (sbf fields, fol-, lit-,
    uncertainties, earlier trials). Prefer changes that help every fold over changes that help on average.
-5. Submit at most one correction for held-out scoring (submit_rule), only if its worst fold improved, then
-   apply it to the whole collection of TEM fields (apply_to_collection).
+5. Submit at most one correction for held-out scoring (submit_rule), only if its worst fold improved. The
+   researcher decides whether to apply it to the whole collection.
 6. If you find a pattern no registered correction can address, report it (report_discovery) with its evidence.
 7. Before each call, say in one sentence why. End with a report of at most six sentences: what the 3D
    evidence showed, what you kept, what you rejected and why, the measured effect, and what remains unknown."""
 RUN_TOOLS = ('uncertainties', 'corrections', 'evidence', 'sbf_sites', 'follow', 'literature', 'trial', 'trials',
-             'submit_rule', 'evaluations', 'apply_to_collection', 'report_discovery', 'discoveries', 'follows')   # the study, nothing else
+             'submit_rule', 'evaluations', 'report_discovery', 'discoveries', 'follows')   # the study, nothing else
 _lock = threading.Lock()
 
 

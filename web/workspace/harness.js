@@ -276,8 +276,9 @@ export function studyView(ctx) {
     const count = (kind, outcomes) => outcomes.map(o => `${follows.filter(f => f.kind === kind && f.outcome === o).length} ${o}`).join(' · ')
     const head = el('div', '', depthBox)
     head.className = 'headline'
+    const nSites = new Set(follows.map(f => f.site)).size, nPlanes = new Set(follows.map(f => f.plane)).size
     el('strong', String(follows.length), head)
-    el('span', 'sites followed through the SBF-SEM block', head)
+    el('span', `follows · ${nSites} sites into ${nPlanes} plane${nPlanes === 1 ? '' : 's'} of the SBF-SEM block`, head)
     el('p', `Gaps: ${count('gap', ['closed', 'partial', 'open', 'lost'])}`, depthBox).className = 'what'
     el('p', `Short runs: ${count('short', ['present', 'absent'])}`, depthBox).className = 'what'
     const table = el('table', '', depthBox)
