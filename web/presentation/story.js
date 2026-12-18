@@ -433,7 +433,7 @@ const SPOTS = [
 function spotlight(n) {
   const rects = SPOTS[n - 1].map(([x, y, w, h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8"/>`).join('')
   $('#holeCuts').innerHTML = $('#holeLines').innerHTML = rects
-  document.querySelectorAll('#archSteps li').forEach((li, i) => li.classList.toggle('now', i === n - 1))
+  document.querySelectorAll('#archSteps article').forEach((li, i) => li.classList.toggle('now', i === n - 1))
 }
 
 // The live workspace, loaded the first time its slide opens.
