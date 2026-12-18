@@ -75,13 +75,18 @@ def main():
                     break
                 note = page.locator('#studyView .now span').inner_text()
                 trials = page.locator('#studyView .verdict').count()
-                key_now = (note.split(' — ')[0], trials)
-                if key_now not in seen and len(seen) < 16:
+                cards = page.locator('#studyView .steps .step').count()   # every contract call, incl. 3D and literature
+                key_now = (note.split(' — ')[0], trials, cards)
+                if key_now not in seen and len(seen) < 30:
                     seen.add(key_now)
                     step(f'live-{len(seen):02d}', note)
             step('finished', 'Run finished: the agent reports what it kept, what it rejected and why')
         page.get_by_role('tab', name='Held-out').click()
         step('held-out', 'Held-out: Dice and the measurements before and after, against the drawing')
+        page.get_by_role('tab', name='3D').click()
+        step('3d', '3D: every drawn-plane site the agent followed through the SBF-SEM block, with the measured outcome')
+        page.get_by_role('tab', name='Collection').click()
+        step('collection', 'Collection: the frozen correction applied to all 46 TEM fields, measured with and without it')
         page.get_by_role('tab', name='Ledger').click()
         step('ledger', 'Ledger: every call, trial start, progress step and score, hash-chained')
 
