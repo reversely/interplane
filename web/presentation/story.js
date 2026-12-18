@@ -5,7 +5,7 @@ import { SCRIPT, REEL } from './script.js'
 const $ = (selector) => document.querySelector(selector)
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)')
 const chapters = [
-  ['Introduction', 'Interplane: basement membrane segmentation across TEM and SBF-SEM',
+  ['Introduction', 'Interplane: An Agent Harness for Cross-Modal Electron Microscopy',
     'Transmission electron microscopy shows a two-dimensional section of a three-dimensional structure.'],
   ['TEM', 'Localization and boundary estimation',
     'The membrane curves, fades, meets adjacent boundaries and is occasionally interrupted.'],

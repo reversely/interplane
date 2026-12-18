@@ -4,92 +4,91 @@
 
 # Interplane
 
-**Basement membrane segmentation across TEM and SBF-SEM**
+### An Agent Harness for Cross-Modal Electron Microscopy
 
-An agent harness that moves between two-dimensional transmission electron micrographs and
-serial block-face volumes, runs computational experiments, and improves an existing segmentation,
-with every change independently scored and recorded.
+Shereen Lee, University of British Columbia
 
 </div>
 
-<p align="center"><img src="design/assets/tem-challenges.gif" width="100%" alt="The presentation stepping through four TEM segmentation challenges: curvature, weak contrast, adjacent boundaries and an apparent gap"></p>
+<br>
 
-## Why
+When researchers examine a basement membrane under a transmission electron microscope, they are
+seeing a two-dimensional representation of a three-dimensional biological structure.
 
-In a transmission electron microscope, a basement membrane appears as a two-dimensional
-section of a three-dimensional sheet. It curves, fades, approaches neighbouring boundaries and
-occasionally opens. Serial block-face SEM can show whether a faint stretch is still membrane,
-whether two bands are one boundary or two, and whether a gap is real or the sheet leaving the
-section. Relating those observations across modalities and turning them into a better
-segmentation normally takes considerable manual investigation and domain expertise.
+Following that structure through an image can be difficult. It curves, becomes faint, approaches
+neighbouring cellular boundaries and occasionally contains genuine openings.
+
+<p align="center"><img src="design/assets/tem-challenges.gif" width="100%" alt="Four TEM segmentation challenges: curvature, weak contrast, adjacent boundaries and an apparent gap"></p>
+
+With serial block-face scanning electron microscopy, researchers can follow these structures
+through successive layers of tissue, resolving ambiguities such as whether a faint stretch is still
+membrane, whether two adjacent bands are one boundary or two, and whether an apparent gap is a
+genuine opening or the sheet leaving the section.
 
 <p align="center"><img src="design/assets/sbf-sem.gif" width="100%" alt="Seven registered SBF-SEM planes with the traced membrane, then a virtual section tilting through the estimated surface"></p>
 
-## How it works
+But relating observations across imaging modalities, tracing individual structures and translating
+those observations into improvements in automated segmentation requires considerable manual
+investigation and domain expertise.
 
-<p align="center"><img src="design/assets/harness.svg" width="100%" alt="Harness diagram"></p>
+## Interplane
 
-<p align="center"><img src="design/assets/harness.gif" width="100%" alt="The three harness stages in the presentation: examine predictions in TEM, investigate in SBF-SEM, evaluate independently"></p>
+Interplane is an agent harness that allows AI models to autonomously navigate between TEM and
+SBF-SEM observations, conduct computational experiments and develop improvements to existing
+segmentation methods.
 
-The agent decides what to try; the harness holds the contract.
+<p align="center"><img src="design/assets/harness.svg" width="100%" alt="The harness: the agent examines predictions in TEM, investigates in SBF-SEM and proposes a change; the harness evaluates it independently and records every step in a ledger"></p>
 
-| | |
-|---|---|
-| **Closed vocabulary** | Only documented, cited corrections in [`config/corrections.json`](config/corrections.json) are accepted (hysteresis, minimum fragment size, retraining on SBF-SEM planes). |
-| **Training first** | `trial` scores a change on training regions only, in five leave-one-region-out folds. |
-| **Frozen before held-out** | `submit_rule` hashes the change (SHA-256) and scores held-out regions once against the unmodified pipeline. |
-| **Measurements, not pixels** | The agent sees measurements from native-resolution NeXus/HDF5 data, never a resampled image. |
-| **Ledger** | Every call, trial and score is appended to a hash-chained ledger; researchers can inspect each decision and answer consultations. |
+The agent chooses what to investigate and what to try. The harness decides how it is judged:
+changes come from a registry of documented corrections, are tested on training regions first, and
+are frozen before a single evaluation on held-out regions against the unmodified pipeline. Every
+observation, experiment and result is kept in a hash-chained ledger.
 
-## A recorded run
+## An investigation
 
-Claude Opus 5.5 investigates whether short predicted fragments are segmentation artifacts or
-genuine short stretches of membrane. It reads the SBF-SEM run lengths, tries filtering rules on
-training regions, freezes the best, and the harness scores it once.
+We are working with 46 transmission electron micrographs of human lung tissue and a seven-plane
+serial block-face acquisition. Starting with an existing segmentation model, Claude Opus 5.5
+examines its predictions, identifies recurring uncertainties and investigates potential
+improvements using the available microscopy data.
 
-<p align="center"><img src="design/assets/agent-run.gif" width="100%" alt="The study view during an autonomous run: agent steps, trials with verdicts, held-out score, ledger and corrected overlays"></p>
+<p align="center"><img src="design/assets/agent-run.gif" width="100%" alt="Screen recording of an autonomous run in the Interplane workspace"></p>
 
-<p align="center"><img src="design/assets/investigation-evaluation.gif" width="100%" alt="Run lengths, trials and the held-out evaluation, then Dice and interruptions per field"></p>
+In this run, the agent investigates how to distinguish isolated segmentation artifacts from short,
+genuine stretches of basement membrane. It examines the distribution of annotated membrane lengths
+in the SBF-SEM acquisition, develops a candidate filtering rule and evaluates its effect on TEM
+segmentation.
 
-| Held-out (5 regions, 9 fields) | Unmodified pipeline | Frozen correction |
-|---|---:|---:|
-| Dice | 48.8 % | **49.4 %** |
-| Interruption error per 10 µm | 16.7 | **1.6** |
-| Regions improved | | 4 of 5 |
+<p align="center"><img src="design/assets/investigation-evaluation.gif" width="100%" alt="Membrane run lengths, trials and the held-out evaluation"></p>
 
-Correction: hysteresis 0.5 logit with a 476 nm minimum fragment length taken from the SBF-SEM
-drawing. One region (T40) got worse, and the record says so. 10 turns, 49 s, US$0.26.
+On held-out regions, the frozen rule raised Dice from 48.8% to 49.4% and reduced the interruption
+error against expert drawings from 16.7 to 1.6 per 10 µm. It improved four of five regions; the
+fifth got worse, and the record shows it.
 
-## Data
+Through Valency MCP Bond, the agent can also retrieve scientific literature to inform its
+methodology and document the basis for its decisions. Researchers can inspect individual decisions,
+contribute annotations and pursue alternative approaches alongside their agents.
 
-| | | |
-|---|---|---|
-| **TEM** | 46 fields, 9 annotated | Basal lamina in 2D, 2048 × 2048 |
-| **SBF-SEM** | 7 consecutive planes | Course through tissue, 4068 × 4638 |
+## Objective
 
-Human lung tissue (Os80_IIb), Charité – Universitätsmedizin Berlin, from
-[NOMAD upload `NE1mfyAZTMGXYMzBg_bhCQ`](https://nomad.physik.hu-berlin.de/projects/NE1mfyAZTMGXYMzBg_bhCQ/files).
-Every input is verified by SHA-256 and NeXus axis calibration and analysed at native resolution.
+To make this process repeatable across segmentation challenges, allowing agents to exploit
+complementary imaging data to improve morphological measurements and investigate previously
+unrecognized biological structures.
 
-## Run it
+## Running Interplane
 
 ```sh
 uv sync --locked
-uv run python -m interplane fetch --sbf   # download and verify the NOMAD sources
-uv run python -m interplane serve         # workspace and presentation on http://127.0.0.1:8788
-uv run python -m interplane mcp           # agent tools over MCP (.mcp.json)
+uv run python -m interplane fetch --sbf   # download and verify the source data
+uv run python -m interplane serve         # workspace and presentation at http://127.0.0.1:8788
+uv run python -m interplane mcp           # agent tools over MCP
 uv run pytest -q
 ```
 
-Open `http://127.0.0.1:8788/presentation` for the narrated walkthrough, or the study view to start
-an autonomous run.
+The presentation is at `/presentation`. Design documents are in [design/](design/), and the
+current state of the work is in [HANDOFF.md](HANDOFF.md).
 
-## Read more
+## Data
 
-- [design/SCOPE.md](design/SCOPE.md): what the loop is and is not
-- [design/CONTRACT.md](design/CONTRACT.md): roles, lifecycle and API
-- [design/DEMO.md](design/DEMO.md): recording an autonomous run
-- [design/DECISIONS.md](design/DECISIONS.md): the researcher's decisions
-- [HANDOFF.md](HANDOFF.md): verified state and remaining work
-
-<sub>Shereen Lee, University of British Columbia. The earlier interplane workspace is kept in [`archive/`](archive/).</sub>
+Human lung tissue (Os80_IIb), Charité – Universitätsmedizin Berlin, published on
+[NOMAD](https://nomad.physik.hu-berlin.de/projects/NE1mfyAZTMGXYMzBg_bhCQ/files). All images are
+analysed in their source format at native resolution.
