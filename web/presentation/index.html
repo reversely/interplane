@@ -88,8 +88,26 @@
       <label id="slider" hidden><span></span><input type="range"><output></output></label>
     </div>
   </section>
-  <section id="interplane" class="study diagramSlide" hidden aria-label="System architecture">
-    <img src="/presentation/data/computing-dark.png" alt="Interplane system: Claude Code calls the MCP server; the HTTP service serves the researcher and spawns runs; both call the harness package, which scores through the science modules and appends to a hash-chained ledger">
+  <section id="interplane" class="study archSlide" hidden aria-label="System architecture">
+    <div class="arch">
+      <img src="/presentation/data/computing-dark.png" alt="Interplane system: browser, HTTP service, Claude Code, MCP server, harness package, science modules, data and external sources">
+      <svg viewBox="0 0 1600 930" preserveAspectRatio="none" aria-hidden="true">
+        <defs><mask id="holes"><rect width="1600" height="930" fill="#fff"/><g id="holeCuts" fill="#000"></g></mask></defs>
+        <rect width="1600" height="930" fill="#091015" fill-opacity=".8" mask="url(#holes)"/>
+        <g id="holeLines" fill="none" stroke="#85f5d2" stroke-width="3"></g>
+      </svg>
+    </div>
+    <ol class="archSteps" id="archSteps">
+      <li><b>Start a run</b>A researcher presses Start run in the browser; interplane serve spawns Claude Code, headless.</li>
+      <li><b>Tools only</b>Claude Code reaches the harness only through interplane mcp; tools.py checks every call against its schema.</li>
+      <li><b>Science</b>Segmentation, morphology and SBF-SEM registration run on native-resolution data. The agent receives measurements, never images.</li>
+      <li><b>Sources</b>Images come from NOMAD and are verified by SHA-256 before use; literature searches go to Valency MCP Bond.</li>
+      <li><b>Contract and evaluation</b>contract.py enforces roles, order and budgets; evaluator.py scores trials on training folds and the frozen rule once per region.</li>
+      <li><b>Ledger</b>ledger.py appends every event to a per-study SQLite file, each event hashing the one before.</li>
+    </ol>
+  </section>
+  <section id="contract" class="study diagramSlide" hidden aria-label="Study contract shared by agent and researcher">
+    <img src="/presentation/data/contracts-dark.png" alt="Study contract: roles, budgets, definitions, allowed corrections and scoring">
   </section>
   <section id="run" class="study" hidden aria-label="Recorded agent run">
     <figure class="reel">
@@ -111,9 +129,9 @@
       </ol>
     </aside>
   </section>
-  <section id="researcher" class="study diagramSlide" hidden aria-label="Study contract shared by agent and researcher">
-    <img src="/presentation/data/contracts-dark.png" alt="Study contract: parties, definitions, permitted corrections, trials, held-out evaluation, budgets and record">
-    <a class="live" href="/microscopy?view=study" target="_blank" rel="noopener">Open the workspace</a>
+  <section id="researcher" class="study liveSlide" hidden aria-label="Interplane workspace">
+    <iframe id="workspace" title="Interplane workspace" loading="lazy"></iframe>
+    <a class="live" id="workspaceLink" target="_blank" rel="noopener">Open in a new tab</a>
   </section>
   <section id="investigation" class="study" hidden aria-label="An experiment: artifact or short membrane">
     <div class="exp">

@@ -12,6 +12,7 @@ const chapters = [
   ['SBF-SEM', 'Serial block-face electron microscopy'],
   [null, 'Virtual sectioning'],
   ['Harness', 'Harness: an agent between two imaging modalities'],
+  [null, 'Harness: contract and definitions'],
   [null, 'A recorded run'],
   ['Researchers', 'Researcher interaction'],
   ['Experiment', 'Artifact or short membrane?'],
@@ -23,8 +24,8 @@ const challenges = [
   ['adjacent', 'Adjacent boundaries', 'Check that proposed edges follow the same band on both flanks.'],
   ['gap', 'Apparent gap', 'Preserve interruptions. A break in a drawing cannot establish an opening.']
 ]
-const sections = ['introduction', 'tem', 'segmentation', 'sbf-sem', 'virtual-section', 'interplane', 'run', 'researcher', 'investigation', 'evaluation']
-const studies = ['interplane', 'run', 'researcher', 'investigation', 'evaluation']
+const sections = ['introduction', 'tem', 'segmentation', 'sbf-sem', 'virtual-section', 'interplane', 'contract', 'run', 'researcher', 'investigation', 'evaluation']
+const studies = ['interplane', 'contract', 'run', 'researcher', 'investigation', 'evaluation']
 
 let beat = 0, cue = 0, chapter = 0, drawn = true, value = 31
 let study, renderVolume, start, request, traceStart
@@ -420,9 +421,35 @@ video.ontimeupdate = () => {
   if (video.currentTime >= REEL[cue][1]) playReel(cue + 1)
 }
 
+// Architecture walk-through: each step cuts the named parts out of a dimmed overlay (viewBox 1600 x 930).
+const SPOTS = [
+  [[1306, 26, 278, 80], [926, 196, 328, 94], [36, 196, 308, 94]],                       // browser, serve, Claude Code
+  [[36, 346, 308, 94], [416, 356, 198, 138]],                                           // interplane mcp, tools.py
+  [[396, 556, 858, 158]],                                                               // science package
+  [[396, 556, 858, 158], [1306, 556, 278, 80], [1306, 686, 278, 80]],                   // with Valency and NOMAD
+  [[626, 356, 198, 138], [836, 356, 198, 138]],                                         // contract.py, evaluator.py
+  [[1046, 356, 188, 138], [1046, 772, 188, 110]]                                        // ledger.py, SQLite ledger
+]
+function spotlight(n) {
+  const rects = SPOTS[n - 1].map(([x, y, w, h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8"/>`).join('')
+  $('#holeCuts').innerHTML = $('#holeLines').innerHTML = rects
+  document.querySelectorAll('#archSteps li').forEach((li, i) => li.classList.toggle('now', i === n - 1))
+}
+
+// The live workspace, loaded the first time its slide opens.
+async function openWorkspace() {
+  const frame = $('#workspace')
+  if (frame.src) return
+  const [first] = await (await fetch('/api/collections')).json()
+  const url = '/microscopy?' + new URLSearchParams({ ...(first ? { collection: first.id } : {}), view: 'serial' })
+  frame.src = $('#workspaceLink').href = url
+}
+
 function act({ action, chapter: c }) {
   cancelAnimationFrame(timer)
   const [kind, arg] = action.split(':')
+  if (sections[c] === 'researcher') openWorkspace().catch(console.error)
+  if (kind === 'spot') spotlight(Number(arg))
   examples.forEach((e, i) => e.figure.classList.toggle('dim', kind === 'focus' && i !== Number(arg)))
   const view = $('#' + sections[c])
   view?.querySelectorAll('[data-step]').forEach((el) =>
