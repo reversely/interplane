@@ -97,6 +97,50 @@
     }
   ],
   "fields": {
+    "T01": {
+      "group": "T01",
+      "role": "unannotated",
+      "image": {
+        "path": "TEM_nxs_files/Os80_IIb_01.nxs",
+        "dataset": "/entry1/measurement/event1/image1/image_2d/real",
+        "sha256_uint8_c_order": "73ed295dc22fef31fcbc02dfabe3328d1b7d1aedfd0ece8262127a1e5179b600",
+        "axis_i_step_nm": 19.9796286324272,
+        "axis_j_step_nm": 19.9796286324272
+      }
+    },
+    "T02": {
+      "group": "T01",
+      "role": "unannotated",
+      "image": {
+        "path": "TEM_nxs_files/Os80_IIb_02.nxs",
+        "dataset": "/entry1/measurement/event1/image1/image_2d/real",
+        "sha256_uint8_c_order": "7bab1152ba9fea6ad47f14c800a25c243796905cbd914db9a5c6e59ec8bebe36",
+        "axis_i_step_nm": 4.18787294620415,
+        "axis_j_step_nm": 4.18787294620415
+      }
+    },
+    "T03": {
+      "group": "T01",
+      "role": "unannotated",
+      "image": {
+        "path": "TEM_nxs_files/Os80_IIb_03.nxs",
+        "dataset": "/entry1/measurement/event1/image1/image_2d/real",
+        "sha256_uint8_c_order": "9e55bd10a39311ba5681ac265077b98ff95ca3a66f9e50ac72f639b5914c4692",
+        "axis_i_step_nm": 4.18787294620415,
+        "axis_j_step_nm": 4.18787294620415
+      }
+    },
+    "T04": {
+      "group": "T01",
+      "role": "unannotated",
+      "image": {
+        "path": "TEM_nxs_files/Os80_IIb_04.nxs",
+        "dataset": "/entry1/measurement/event1/image1/image_2d/real",
+        "sha256_uint8_c_order": "b80ab2c4d247b5849b8d50b9624bd2368c53a78e1159049050ef02d725305284",
+        "axis_i_step_nm": 4.18787294620415,
+        "axis_j_step_nm": 4.18787294620415
+      }
+    },
     "T05": {
       "group": "T01",
       "role": "marked",
@@ -112,6 +156,61 @@
         "dataset": "/entry1/measurement/event2/image1/image_2d/real",
         "sha256_uint8_c_order": "d6db84c5e46900d22a88a8ccda508c5452ea93bf0bc1d2be120d951558e31f59",
         "painted_pixels": 61658
+      }
+    },
+    "T06": {
+      "group": "T01",
+      "role": "unannotated",
+      "image": {
+        "path": "TEM_nxs_files/Os80_IIb_06.nxs",
+        "dataset": "/entry1/measurement/event1/image1/image_2d/real",
+        "sha256_uint8_c_order": "e3c3d3d45d8b9d3dae6955bce6c5462dbe90abe0152bcf3ce2dff52e0aff7fbf",
+        "axis_i_step_nm": 4.18787294620415,
+        "axis_j_step_nm": 4.18787294620415
+      }
+    },
+    "T07": {
+      "group": "T01",
+      "role": "unannotated",
+      "image": {
+        "path": "TEM_nxs_files/Os80_IIb_07.nxs",
+        "dataset": "/entry1/measurement/event1/image1/image_2d/real",
+        "sha256_uint8_c_order": "59160625da11b4bc858b2edab69dd4f8a0d9a9d020a38a554957c2e7827ba2a1",
+        "axis_i_step_nm": 4.18787294620415,
+        "axis_j_step_nm": 4.18787294620415
+      }
+    },
+    "T08": {
+      "group": "T01",
+      "role": "unannotated",
+      "image": {
+        "path": "TEM_nxs_files/Os80_IIb_08.nxs",
+        "dataset": "/entry1/measurement/event1/image1/image_2d/real",
+        "sha256_uint8_c_order": "4b37275cd291f836d1a96b0591b7ccc8a7ece2968ec1b5dad3111fc9b0dfa933",
+        "axis_i_step_nm": 5.51034327145317,
+        "axis_j_step_nm": 5.51034327145317
+      }
+    },
+    "T09": {
+      "group": "T01",
+      "role": "unannotated",
+      "image": {
+        "path": "TEM_nxs_files/Os80_IIb_09.nxs",
+        "dataset": "/entry1/measurement/event1/image1/image_2d/real",
+        "sha256_uint8_c_order": "4f0a7c78e21733fe8e3c6239ac5e4ecc5444b4fa9719e5a244e0f0155163f641",
+        "axis_i_step_nm": 5.51034327145317,
+        "axis_j_step_nm": 5.51034327145317
+      }
+    },
+    "T10": {
+      "group": "T01",
+      "role": "unannotated",
+      "image": {
+        "path": "TEM_nxs_files/Os80_IIb_10.nxs",
+        "dataset": "/entry1/measurement/event1/image1/image_2d/real",
+        "sha256_uint8_c_order": "9ed9ef282549734cd0750f4ad0ba670fb786e715e4eb00d51813573ee0c879c4",
+        "axis_i_step_nm": 19.9796286324272,
+        "axis_j_step_nm": 19.9796286324272
       }
     },
     "T11": {
@@ -131,6 +230,17 @@
         "painted_pixels": 63571
       }
     },
+    "T12": {
+      "group": "T01",
+      "role": "unannotated",
+      "image": {
+        "path": "TEM_nxs_files/Os80_IIb_12.nxs",
+        "dataset": "/entry1/measurement/event1/image1/image_2d/real",
+        "sha256_uint8_c_order": "29670f0302edd31b724ecc07dc3f0a5774227ba75b606be59da1b1fbd3ec9148",
+        "axis_i_step_nm": 5.51034327145317,
+        "axis_j_step_nm": 5.51034327145317
+      }
+    },
     "T13": {
       "group": "T01",
       "role": "repeat_only",
@@ -140,6 +250,39 @@
         "sha256_uint8_c_order": "439a5f8d883009f4d56225fb29e0fb94e80bc5eb144e4d4979020650f6f95720",
         "axis_i_step_nm": 5.51034327145317,
         "axis_j_step_nm": 5.51034327145317
+      }
+    },
+    "T14": {
+      "group": "T01",
+      "role": "unannotated",
+      "image": {
+        "path": "TEM_nxs_files/Os80_IIb_14.nxs",
+        "dataset": "/entry1/measurement/event1/image1/image_2d/real",
+        "sha256_uint8_c_order": "2bca7ca4c5962aaae1e94fca05b66b17c5c12ba0540c3d669fe29713049a4427",
+        "axis_i_step_nm": 5.51034327145317,
+        "axis_j_step_nm": 5.51034327145317
+      }
+    },
+    "T15": {
+      "group": "T01",
+      "role": "unannotated",
+      "image": {
+        "path": "TEM_nxs_files/Os80_IIb_15.nxs",
+        "dataset": "/entry1/measurement/event1/image1/image_2d/real",
+        "sha256_uint8_c_order": "fe1d5a05e8a5bb6554583ec7641afb6916c986b873635b3fcc75f3c2ff62f544",
+        "axis_i_step_nm": 5.51034327145317,
+        "axis_j_step_nm": 5.51034327145317
+      }
+    },
+    "T16": {
+      "group": "T01",
+      "role": "unannotated",
+      "image": {
+        "path": "TEM_nxs_files/Os80_IIb_16.nxs",
+        "dataset": "/entry1/measurement/event1/image1/image_2d/real",
+        "sha256_uint8_c_order": "ee105eabe6593227f9e463c5046ad67b9ab72a06d5aeecf89881b84f516682b9",
+        "axis_i_step_nm": 2.54754831985338,
+        "axis_j_step_nm": 2.54754831985338
       }
     },
     "T17": {
@@ -166,6 +309,72 @@
         "path": "TEM_nxs_files/Os80_IIb_18.nxs",
         "dataset": "/entry1/measurement/event1/image1/image_2d/real",
         "sha256_uint8_c_order": "ae43db194797f657517d75632e272560a78fdce6f9de8eafd3183bb8abac1afe",
+        "axis_i_step_nm": 3.37704955200024,
+        "axis_j_step_nm": 3.37704955200024
+      }
+    },
+    "T19": {
+      "group": null,
+      "role": "unannotated",
+      "image": {
+        "path": "TEM_nxs_files/Os80_IIb_19.nxs",
+        "dataset": "/entry1/measurement/event1/image1/image_2d/real",
+        "sha256_uint8_c_order": "19f9dd6f0839041e6a1781e174a64951bf523568465086751009aca3d902a729",
+        "axis_i_step_nm": 5.51034327145317,
+        "axis_j_step_nm": 5.51034327145317
+      }
+    },
+    "T20": {
+      "group": null,
+      "role": "unannotated",
+      "image": {
+        "path": "TEM_nxs_files/Os80_IIb_20.nxs",
+        "dataset": "/entry1/measurement/event1/image1/image_2d/real",
+        "sha256_uint8_c_order": "ed1a74f7f18ff9d23f3e542c725acb569198aaec78ac3bfafaac3c60a6afd898",
+        "axis_i_step_nm": 5.51034327145317,
+        "axis_j_step_nm": 5.51034327145317
+      }
+    },
+    "T21": {
+      "group": null,
+      "role": "unannotated",
+      "image": {
+        "path": "TEM_nxs_files/Os80_IIb_21.nxs",
+        "dataset": "/entry1/measurement/event1/image1/image_2d/real",
+        "sha256_uint8_c_order": "0bb2da64301fecd9d72846f556f440ce04f47429882e2f20a32a73cbdf26abe7",
+        "axis_i_step_nm": 3.37704955200024,
+        "axis_j_step_nm": 3.37704955200024
+      }
+    },
+    "T22": {
+      "group": null,
+      "role": "unannotated",
+      "image": {
+        "path": "TEM_nxs_files/Os80_IIb_22.nxs",
+        "dataset": "/entry1/measurement/event1/image1/image_2d/real",
+        "sha256_uint8_c_order": "e92c4363053e167f94b6a8dbe6863b552759ec9076a6f8280a57ac312b8ff518",
+        "axis_i_step_nm": 3.37704955200024,
+        "axis_j_step_nm": 3.37704955200024
+      }
+    },
+    "T23": {
+      "group": null,
+      "role": "unannotated",
+      "image": {
+        "path": "TEM_nxs_files/Os80_IIb_23.nxs",
+        "dataset": "/entry1/measurement/event1/image1/image_2d/real",
+        "sha256_uint8_c_order": "596b458f1818bb8809aeac00498cd2f54f4aef0b73769e2ed1da8329063eaacd",
+        "axis_i_step_nm": 3.37704955200024,
+        "axis_j_step_nm": 3.37704955200024
+      }
+    },
+    "T24": {
+      "group": "T24",
+      "role": "unannotated",
+      "image": {
+        "path": "TEM_nxs_files/Os80_IIb_24.nxs",
+        "dataset": "/entry1/measurement/event1/image1/image_2d/real",
+        "sha256_uint8_c_order": "f23579233852c711ac11b11b9df297ecedb9e9a5c24d4f0e315f4f894bc30f80",
         "axis_i_step_nm": 3.37704955200024,
         "axis_j_step_nm": 3.37704955200024
       }
@@ -198,6 +407,17 @@
         "painted_pixels": 136871
       }
     },
+    "T27": {
+      "group": null,
+      "role": "unannotated",
+      "image": {
+        "path": "TEM_nxs_files/Os80_IIb_27.nxs",
+        "dataset": "/entry1/measurement/event1/image1/image_2d/real",
+        "sha256_uint8_c_order": "3c5df19e215ac042d12a4302b9e4f0b49b5118bd2b6bbebc5647a1fd6905cf03",
+        "axis_i_step_nm": 5.51034327145317,
+        "axis_j_step_nm": 5.51034327145317
+      }
+    },
     "T28": {
       "group": "T28",
       "role": "marked",
@@ -213,6 +433,105 @@
         "dataset": "/entry1/measurement/event2/image1/image_2d/real",
         "sha256_uint8_c_order": "5df60ee7c372ec1e71749e52fa68bf21afa9ef6249ed36c4b22b548a6f51c5ac",
         "painted_pixels": 168338
+      }
+    },
+    "T29": {
+      "group": null,
+      "role": "unannotated",
+      "image": {
+        "path": "TEM_nxs_files/Os80_IIb_29.nxs",
+        "dataset": "/entry1/measurement/event1/image1/image_2d/real",
+        "sha256_uint8_c_order": "75d2ae841b5273785a509c0a409106aa39f1bcaafa5422e82e6e7413d93e1bdf",
+        "axis_i_step_nm": 5.51034327145317,
+        "axis_j_step_nm": 5.51034327145317
+      }
+    },
+    "T30": {
+      "group": null,
+      "role": "unannotated",
+      "image": {
+        "path": "TEM_nxs_files/Os80_IIb_30.nxs",
+        "dataset": "/entry1/measurement/event1/image1/image_2d/real",
+        "sha256_uint8_c_order": "d877afb9a53a5fd968d1180007ef4c8ef3ad15a82b96a6e4d5eeac469609c0a4",
+        "axis_i_step_nm": 5.51034327145317,
+        "axis_j_step_nm": 5.51034327145317
+      }
+    },
+    "T31": {
+      "group": null,
+      "role": "unannotated",
+      "image": {
+        "path": "TEM_nxs_files/Os80_IIb_31.nxs",
+        "dataset": "/entry1/measurement/event1/image1/image_2d/real",
+        "sha256_uint8_c_order": "c5a55ee355caa9ab3c423c5be74561eb3f670e1d9489c680e03dddb5782792bd",
+        "axis_i_step_nm": 5.51034327145317,
+        "axis_j_step_nm": 5.51034327145317
+      }
+    },
+    "T32": {
+      "group": "T32",
+      "role": "unannotated",
+      "image": {
+        "path": "TEM_nxs_files/Os80_IIb_32.nxs",
+        "dataset": "/entry1/measurement/event1/image1/image_2d/real",
+        "sha256_uint8_c_order": "7d074d6f7b61b1f1e3e35c310516e9556fd8ff290343a189525a811723fef9c0",
+        "axis_i_step_nm": 25.7348765444476,
+        "axis_j_step_nm": 25.7348765444476
+      }
+    },
+    "T33": {
+      "group": "T32",
+      "role": "unannotated",
+      "image": {
+        "path": "TEM_nxs_files/Os80_IIb_33.nxs",
+        "dataset": "/entry1/measurement/event1/image1/image_2d/real",
+        "sha256_uint8_c_order": "3e94168ea5a6c152103482ec32ee9509c9f572904161379a623a903f41779804",
+        "axis_i_step_nm": 15.6100340973353,
+        "axis_j_step_nm": 15.6100340973353
+      }
+    },
+    "T34": {
+      "group": "T32",
+      "role": "unannotated",
+      "image": {
+        "path": "TEM_nxs_files/Os80_IIb_34.nxs",
+        "dataset": "/entry1/measurement/event1/image1/image_2d/real",
+        "sha256_uint8_c_order": "071f0cb5d425047f82279b11dfa45ce4c1c605d4b83020f040b6410ce0b3dbdd",
+        "axis_i_step_nm": 7.3451474236208,
+        "axis_j_step_nm": 7.3451474236208
+      }
+    },
+    "T35": {
+      "group": "T32",
+      "role": "unannotated",
+      "image": {
+        "path": "TEM_nxs_files/Os80_IIb_35.nxs",
+        "dataset": "/entry1/measurement/event1/image1/image_2d/real",
+        "sha256_uint8_c_order": "4ed0105f8725fa6789cb615bc467f85ee74d025e5d31f1097741e43ac2b8b70f",
+        "axis_i_step_nm": 4.18787294620415,
+        "axis_j_step_nm": 4.18787294620415
+      }
+    },
+    "T36": {
+      "group": "T32",
+      "role": "unannotated",
+      "image": {
+        "path": "TEM_nxs_files/Os80_IIb_36.nxs",
+        "dataset": "/entry1/measurement/event1/image1/image_2d/real",
+        "sha256_uint8_c_order": "e90aadf535f9591326e9f4de073b0324eeea4765c36469d9bd5a6f29c7d25767",
+        "axis_i_step_nm": 4.18787294620415,
+        "axis_j_step_nm": 4.18787294620415
+      }
+    },
+    "T37": {
+      "group": "T32",
+      "role": "unannotated",
+      "image": {
+        "path": "TEM_nxs_files/Os80_IIb_37.nxs",
+        "dataset": "/entry1/measurement/event1/image1/image_2d/real",
+        "sha256_uint8_c_order": "51e16fbfc315f7c8332b693bfe12385d8373ea3bda686eeead2045e1b0c52060",
+        "axis_i_step_nm": 5.51034327145317,
+        "axis_j_step_nm": 5.51034327145317
       }
     },
     "T38": {
@@ -247,6 +566,50 @@
         "dataset": "/entry1/measurement/event2/image1/image_2d/real",
         "sha256_uint8_c_order": "900312aecac96e03cc2526859612acb32a6e8c508f02bdaabeea4672a0ead573",
         "painted_pixels": 55943
+      }
+    },
+    "T40": {
+      "group": "T40",
+      "role": "unannotated",
+      "image": {
+        "path": "TEM_nxs_files/Os80_IIb_40.nxs",
+        "dataset": "/entry1/measurement/event1/image1/image_2d/real",
+        "sha256_uint8_c_order": "2f39309d162f34702f37f5b00a23334e22a12bd68177779800fb444331e05c62",
+        "axis_i_step_nm": 12.1328557725064,
+        "axis_j_step_nm": 12.1328557725064
+      }
+    },
+    "T41": {
+      "group": "T40",
+      "role": "unannotated",
+      "image": {
+        "path": "TEM_nxs_files/Os80_IIb_41.nxs",
+        "dataset": "/entry1/measurement/event1/image1/image_2d/real",
+        "sha256_uint8_c_order": "c4aec4725efcbe93234783e785e2ca54f75dd3087ec0c0464b71116b383673be",
+        "axis_i_step_nm": 12.1328557725064,
+        "axis_j_step_nm": 12.1328557725064
+      }
+    },
+    "T42": {
+      "group": "T40",
+      "role": "unannotated",
+      "image": {
+        "path": "TEM_nxs_files/Os80_IIb_42.nxs",
+        "dataset": "/entry1/measurement/event1/image1/image_2d/real",
+        "sha256_uint8_c_order": "3bcade1b498f7ea693bf27d9d7dc684e04ad13509ad412e95772db009ac741b3",
+        "axis_i_step_nm": 4.18787294620415,
+        "axis_j_step_nm": 4.18787294620415
+      }
+    },
+    "T43": {
+      "group": "T40",
+      "role": "unannotated",
+      "image": {
+        "path": "TEM_nxs_files/Os80_IIb_43.nxs",
+        "dataset": "/entry1/measurement/event1/image1/image_2d/real",
+        "sha256_uint8_c_order": "36bb89393f83bbd8f02a0cc5ca8cd4d770be4af100416cff221b852d779ca517",
+        "axis_i_step_nm": 5.51034327145317,
+        "axis_j_step_nm": 5.51034327145317
       }
     },
     "T44": {

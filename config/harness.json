@@ -26,11 +26,14 @@
     "profile_half_length_nm": 300
   },
   "study": {
-    "id": "registry-5",
+    "id": "registry-8",
     "note_id": "Each study keeps its own ledger at .state/harness/<id>.sqlite; start a new study by changing the id.",
     "trials": 48,
     "held_out_submissions": 2,
     "fragment_length_budget": 0.02,
-    "note": "Trials score training fields only. Held-out regions are scored once per frozen rule digest; two submissions per study unless the researcher approves more."
+    "note": "Trials score training fields only. Held-out regions are scored once per frozen rule digest; two submissions per study unless the researcher approves more.",
+    "literature_searches": 3,
+    "discoveries": 5,
+    "follows": 24
   }
 }

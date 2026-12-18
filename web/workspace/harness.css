@@ -89,3 +89,12 @@
 #studyView .trials[hidden] { display: none; }
 #studyView .step summary { flex-wrap: wrap; }
 #studyView .step .refusal { flex-basis: 100%; font-size: 12px; line-height: 1.45; color: #ffb3c4; }
+#studyView .step .detail { flex-basis: 100%; display: flex; flex-direction: column; gap: 3px; margin-top: 6px; font-size: 12px; line-height: 1.4; color: #9fb0bd; }
+#studyView .step .detail span::before { content: '— '; color: #5f7180; }
+#studyView td.outcome { font-weight: 600; text-transform: capitalize; }
+#studyView td.outcome.closed, #studyView td.outcome.present { color: var(--green, #5fe0b0); }
+#studyView td.outcome.open, #studyView td.outcome.absent { color: #ff8fa8; }
+#studyView td.outcome.partial, #studyView td.outcome.lost { color: var(--amber, #f2c46d); }
+#studyView .what.muted { color: var(--muted); font-size: 12px; }
+#studyView td small { display: block; color: var(--muted); font-size: 10.5px; }
+#studyView .scroll > button.primary { margin-top: 10px; }

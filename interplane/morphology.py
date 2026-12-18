@@ -82,6 +82,29 @@ def _dip(image, centre, normal, d, pitch):
     return float((right - left) * pitch)
 
 
+def gap_sites(skeleton, labels, pitch, max_gap_nm):
+    """Interruptions: mutual-nearest ends of different pieces within max_gap_nm, longest first."""
+    ends = _ends(skeleton)
+    gaps = []
+    if len(ends) > 1:
+        owner = labels[ends[:, 0], ends[:, 1]]
+        et = cKDTree(ends)
+        best = {}
+        for i, e in enumerate(ends):
+            for j in et.query_ball_point(e, max_gap_nm / pitch):
+                if owner[j] != owner[i]:
+                    dist = float(np.hypot(*(ends[j] - e)))
+                    if i not in best or dist < best[i][1]:
+                        best[i] = (j, dist)
+        for i, (j, dist) in best.items():
+            if i < j and best.get(j, (None,))[0] == i:
+                y, x = (ends[i] + ends[j]) / 2
+                gaps.append(dict(y=int(y), x=int(x), length_nm=round(dist * pitch, 1),
+                                 ends=[ends[i].tolist(), ends[j].tolist()]))
+    gaps.sort(key=lambda g: -g['length_nm'])
+    return gaps
+
+
 def measure(image, mask, pitch):
     """Thickness, continuity and interruptions of `mask` on `image` (both full native fields)."""
     d = definition()
@@ -106,25 +129,7 @@ def measure(image, mask, pitch):
         else:
             widths.append(w)
 
-    # interruptions: mutual-nearest ends of different pieces within max_gap_nm
-    ends = _ends(skeleton)
-    gaps = []
-    if len(ends) > 1:
-        owner = labels[ends[:, 0], ends[:, 1]]
-        et = cKDTree(ends)
-        best = {}
-        for i, e in enumerate(ends):
-            for j in et.query_ball_point(e, d['max_gap_nm'] / pitch):
-                if owner[j] != owner[i]:
-                    dist = float(np.hypot(*(ends[j] - e)))
-                    if i not in best or dist < best[i][1]:
-                        best[i] = (j, dist)
-        for i, (j, dist) in best.items():
-            if i < j and best.get(j, (None,))[0] == i:
-                y, x = (ends[i] + ends[j]) / 2
-                gaps.append(dict(y=int(y), x=int(x), length_nm=round(dist * pitch, 1),
-                                 ends=[ends[i].tolist(), ends[j].tolist()]))
-    gaps.sort(key=lambda g: -g['length_nm'])
+    gaps = gap_sites(skeleton, labels, pitch, d['max_gap_nm'])
     interrupted = sum(g['length_nm'] for g in gaps)
     q = np.percentile(widths, [10, 50, 90]).round(1).tolist() if widths else [None] * 3
     return dict(

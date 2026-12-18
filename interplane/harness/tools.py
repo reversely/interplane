@@ -55,6 +55,30 @@ TOOLS = {
               'trial id. Budgeted; every trial is a headed ledger record.',
               _obj({'kind': {'enum': ['tracer_prior', 'retrain']}, 'params': {'type': 'object'}, 'rationale': S,
                     'parent': S, 'evidence': IDS}, ['kind', 'params', 'rationale'])),
+    'uncertainties': ('Recurring problems of the existing TEM segmentation, measured from its predictions only: per '
+                      'field pieces, short pieces (< 1 um) and their share of the course, interruptions. Citable as '
+                      '"uncertainties".', _obj({})),
+    'sbf_sites': ('Sites of the expert-drawn membrane in SBF-SEM plane 0031 that can be followed through the '
+                  'registered block: gaps (two drawn runs ending within 1 um) and short runs (< 1 um). Lists the '
+                  'planes, outcome definitions and the follow budget.', _obj({})),
+    'follow': ('Follow one sbf_sites site into one registered SBF-SEM plane (0025-0031). The harness measures '
+               'segmented membrane in a corridor around the site and returns the outcome: gap closed / open / '
+               'partial / lost, short run present / absent. Budgeted; the id (fol-...) is citable evidence.',
+               _obj({'site': S, 'plane': S, 'rationale': S}, ['site', 'plane', 'rationale'])),
+    'apply_to_collection': ('Apply a correction already scored held-out to every TEM field of the collection '
+                            '(46) and measure interruptions, length and thickness with and without it. Annotated '
+                            'fields are in the collection head\'s training data; held-out scores remain the evaluation.',
+                            _obj({'trial': S}, ['trial'])),
+    'collection': ('Collection measurements recorded so far.', _obj({})),
+    'follows': ('Every follow so far with its measurements and outcome.', _obj({})),
+    'literature': ('Search public papers (PubMed, arXiv, bioRxiv, medRxiv) through Valency MCP Bond: one '
+                   'semantic query of 20-300 characters in plain public language, no local data. Returns up to 8 '
+                   'papers. Budgeted; the receipt id (lit-...) can be cited as evidence.',
+                   _obj({'query': S, 'rationale': S}, ['query', 'rationale'])),
+    'report_discovery': ('Report a pattern the registry cannot correct or explain (for the researcher; changes '
+                         'nothing). observation <= 600 characters; evidence = ids of the measurements behind it.',
+                         _obj({'observation': S, 'evidence': IDS, 'where': S}, ['observation', 'evidence'])),
+    'discoveries': ('Discoveries reported so far.', _obj({})),
     'trials': ('All trials so far with their headers and per-fold training results.', _obj({})),
     'submit_rule': ('Freeze one trial and have the harness score the HELD-OUT regions once against the control. '
                     'Two submissions per study.', _obj({'trial': S, 'rationale': S}, ['trial', 'rationale'])),

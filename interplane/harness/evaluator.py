@@ -252,3 +252,38 @@ def evaluate(ledger, rule, bounds):
                   **held_out(rule['kind'], params))
     ledger.put('evaluation', result['id'], result, rule.get('case_id'))
     return result
+
+
+def uncertainties(short_nm=1000.0):
+    """Recurring problems of the existing segmentation, from its predictions only (no drawing is read).
+
+    Each field is segmented by the head that never trained on its region (the control the trials use).
+    Reports pieces, short pieces (< short_nm) and their share of the course, and interruptions.
+    """
+    from scipy import ndimage
+    from .. import morphology
+    from ..metrics import thin
+    out = {}
+    for g, rec in folds().items():
+        threshold = rec['thresholds']['overlap']
+        for f in rec['test']:
+            image, _, pitch = sources.tem_field(f)
+            mask = fold_map(g, f) >= threshold
+            skeleton = thin(mask)
+            labels, n = ndimage.label(skeleton, morphology.EIGHT)
+            lengths = np.array([morphology._course_nm(labels[sl] == k, pitch)
+                                for k, sl in enumerate(ndimage.find_objects(labels), 1)])
+            gaps = morphology.gap_sites(skeleton, labels, pitch, morphology.definition()['max_gap_nm'])
+            short = lengths[lengths < short_nm]
+            course = float(lengths.sum())
+            out[f] = dict(region=g, pitch_nm=pitch, course_um=round(course / 1000, 2), pieces=int(n),
+                          short_pieces=int(short.size), short_share_of_course=round(float(short.sum()) / course, 4)
+                          if course else None, short_median_nm=round(float(np.median(short)), 1) if short.size else None,
+                          interruptions=len(gaps), interruptions_per_10um=round(len(gaps) / course * 1e4, 2) if course else None,
+                          gap_median_nm=float(np.median([x['length_nm'] for x in gaps])) if gaps else None)
+    total_pieces = sum(v['pieces'] for v in out.values())
+    return dict(fields=out, short_nm=short_nm,
+                recurring=dict(pieces=total_pieces, short_pieces=sum(v['short_pieces'] for v in out.values()),
+                               fields_with_more_than_5_interruptions_per_10um=sorted(
+                                   f for f, v in out.items() if (v['interruptions_per_10um'] or 0) > 5)),
+                source='control segmentation (held-out fold heads); drawings not read')

@@ -114,3 +114,92 @@ def test_trials_may_cite_evidence_fields_and_earlier_trials(model):
                         evidence=['sbf.fragment_floor'])
     model.trial(kind='tracer_prior', params={'min_fragment_nm': 400}, rationale='a little below the floor',
                 evidence=[first['id']])
+
+
+def test_literature_is_budgeted_citable_and_leaves_a_receipt(model):
+    queries = []
+    model.search = lambda q, n: queries.append(q) or [dict(id='12345', title='Area opening', source='pubmed')]
+    with pytest.raises(HarnessError, match='20-300'):
+        model.literature(query='short', rationale='too short')
+    receipt = model.literature(query='minimum object size filtering of fragments in membrane segmentation',
+                               rationale='is an area opening a documented way to remove fragments')
+    assert receipt['provider'] == 'Valency MCP Bond' and receipt['papers'][0]['id'] == '12345'
+    with pytest.raises(HarnessError, match='already searched'):
+        model.literature(query='minimum object size filtering of fragments in membrane segmentation', rationale='again')
+    model.trial(kind='tracer_prior', params={'min_fragment_nm': 476}, rationale='floor, method from the review',
+                evidence=[receipt['id']])
+    model.literature(query='hysteresis thresholding for thin curvilinear structures', rationale='second')
+    model.literature(query='serial block-face imaging of basement membrane continuity', rationale='third')
+    with pytest.raises(HarnessError, match='budget'):
+        model.literature(query='a fourth search beyond the study budget of three', rationale='fourth')
+    assert len(queries) == 3 and [e['verb'] for e in model.ledger.feed(0)].count('literature') == 3
+
+
+def test_failed_literature_search_is_not_charged(model):
+    def down(q, n):
+        raise RuntimeError('Valency unavailable')
+    model.search = down
+    with pytest.raises(HarnessError, match='unavailable'):
+        model.literature(query='minimum object size filtering of fragments', rationale='service down')
+    assert model.ledger.all('literature') == []
+
+
+def test_discoveries_need_evidence_and_reach_the_researcher(model):
+    with pytest.raises(HarnessError, match='Cite'):
+        model.report_discovery(observation='faint membrane breaks into short pieces in T46', evidence=[])
+    with pytest.raises(HarnessError, match='Unknown evidence'):
+        model.report_discovery(observation='faint membrane breaks into short pieces', evidence=['made-up'])
+    t = model.trial(kind='tracer_prior', params={'min_fragment_nm': 476}, rationale='the SBF-SEM floor')
+    d = model.report_discovery(observation='The floor helps every fold but one region loses course',
+                               evidence=[t['id']], where='T46')
+    researcher = Harness('researcher', model.ledger, backend=object())
+    assert researcher.inbox()['discoveries'][0]['id'] == d['id']
+
+
+def test_follow_is_budgeted_measured_by_the_harness_and_citable(model, monkeypatch):
+    from interplane import navigate
+    known = {'gap-01': 'gap', 'short-01': 'short'}
+
+    def site(s):
+        if s not in known:
+            raise KeyError(s)
+        return dict(id=s, kind=known[s])
+    monkeypatch.setattr(navigate, 'site', site)
+    monkeypatch.setattr(navigate, 'follow', lambda s, p: dict(site=s, plane=p, kind=known[s], outcome='closed'))
+    model.bounds = dict(model.bounds, study=dict(model.bounds['study'], follows=2))
+    with pytest.raises(HarnessError, match='No site'):
+        model.follow(site='gap-99', plane='0030', rationale='unknown site')
+    with pytest.raises(HarnessError, match='Plane'):
+        model.follow(site='gap-01', plane='0042', rationale='no such plane')
+    f = model.follow(site='gap-01', plane='0030', rationale='does the gap close one plane up')
+    assert f['outcome'] == 'closed'            # the outcome is the harness measurement, not the agent's claim
+    with pytest.raises(HarnessError, match='already followed'):
+        model.follow(site='gap-01', plane='0030', rationale='again')
+    model.follow(site='short-01', plane='0030', rationale='is the short run present')
+    with pytest.raises(HarnessError, match='budget'):
+        model.follow(site='gap-01', plane='0029', rationale='over budget')
+    t = model.trial(kind='tracer_prior', params={'min_fragment_nm': 476}, rationale='gap closes in 3D',
+                    evidence=[f['id']])
+    assert t['evidence'] == [f['id']]
+
+
+def test_literature_queries_carry_no_local_identifiers(model):
+    model.search = lambda q, n: []
+    for q in ('why does field T46 lose membrane after filtering', 'membrane gaps in plane 0031 of our block',
+              'follow-up on fol-1a2b3c record results here'):
+        with pytest.raises(HarnessError, match='outside service'):
+            model.literature(query=q, rationale='identifier check')
+    assert model.ledger.all('literature') == []
+
+
+def test_only_held_out_scored_corrections_reach_the_collection(model, monkeypatch):
+    from interplane import collection
+    applied = []
+    monkeypatch.setattr(collection, 'apply', lambda params, progress=None: applied.append(params) or
+                        dict(fields={'T01': {}}, params=params))
+    t = model.trial(kind='tracer_prior', params={'min_fragment_nm': 476}, rationale='the SBF-SEM floor')
+    with pytest.raises(HarnessError, match='scored held-out'):
+        model.apply_to_collection(trial=t['id'])
+    model.submit_rule(trial=t['id'], rationale='kept on every fold')
+    first = model.apply_to_collection(trial=t['id'])
+    assert model.apply_to_collection(trial=t['id'])['id'] == first['id'] and len(applied) == 1

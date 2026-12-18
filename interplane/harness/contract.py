@@ -5,6 +5,7 @@ budgets, pauses cases for consultation and hands proposed rules to the
 evaluator. Science backends supply measurements; see backends.py.
 """
 import json
+import re
 from functools import lru_cache
 
 from ..paths import ROOT, STATE
@@ -16,7 +17,9 @@ CASE_VERBS = {'fields', 'view', 'triage', 'open_case', 'classify', 'counterparts
               'step', 'record_outcome', 'submit_verdict', 'propose_rule', 'consult', 'case', 'cases',
               'vocabulary', 'feed'}
 # Study verbs: the 3D evidence, headed training trials (hill climbing) and one frozen held-out score per rule.
-STUDY_VERBS = {'corrections', 'evidence', 'trial', 'trials', 'submit_rule', 'evaluations'}
+STUDY_VERBS = {'corrections', 'evidence', 'trial', 'trials', 'submit_rule', 'evaluations', 'literature',
+               'report_discovery', 'discoveries', 'uncertainties', 'sbf_sites', 'follow',
+               'follows', 'apply_to_collection', 'collection'}
 ROLE_VERBS = {
     MODEL: CASE_VERBS | STUDY_VERBS | {'request'},
     RESEARCHER: CASE_VERBS | STUDY_VERBS | {'answer', 'approve', 'decline', 'accept_term', 'close_finding', 'findings', 'inbox'},
@@ -47,7 +50,12 @@ def _config():
             json.loads((ROOT / 'config' / 'vocabulary.json').read_text(encoding='utf-8')))
 
 
+PRIVATE = re.compile(r'\b(T\d{2}|00[23]\d|gap-\d+|short-\d+|(fol|lit|trial|rule|eval|disc)-[0-9a-f]+|nomad|nxs)\b', re.I)
+
+
 class Harness:
+    search = None                                    # literature search; None means Valency (tests inject one)
+
     def __init__(self, actor, ledger=None, backend=None):
         if actor not in ROLE_VERBS:
             raise HarnessError(f'Unknown role {actor!r}')
@@ -159,11 +167,11 @@ class Harness:
         if parent is not None and self.ledger.get('trial', parent) is None:
             raise HarnessError(f'No trial {parent}')
         for e in evidence:                            # evidence id, id.field, or an earlier trial
-            if self.ledger.get('trial', e) is not None:
+            if any(self.ledger.get(kind, e.split('#')[0]) is not None for kind in ('trial', 'literature', 'measurement')):
                 continue
             record = self.ledger.get('evidence', e.split('.')[0])
             if record is None or ('.' in e and e.split('.', 1)[1] not in record):
-                raise HarnessError(f'No evidence {e}; cite "sbf", a field such as "sbf.fragment_floor", or an earlier trial id')
+                raise HarnessError(f'No evidence {e}; cite "sbf", a field such as "sbf.fragment_floor", or a trial, literature, uncertainties or follow id')
         problem = derivation.check_rule(kind, params)
         if problem:
             raise HarnessError(problem)
@@ -219,6 +227,136 @@ class Harness:
         return self.ledger.all('evaluation')
 
     # ------------------------------------------------------------ case verbs
+    def literature(self, query, rationale):
+        """Search public papers through Valency MCP Bond. Budgeted; each search is a citable receipt."""
+        self._allowed('literature')
+        budget = self.bounds['study']['literature_searches']
+        done = self.ledger.all('literature')
+        query = ' '.join(str(query).split())
+        if not 20 <= len(query) <= 300:
+            raise HarnessError('A literature query is 20-300 characters of plain public language')
+        if not rationale or len(rationale) > 400:
+            raise HarnessError('Give a rationale of at most 400 characters')
+        if PRIVATE.search(query):                            # the data are unpublished: nothing local leaves
+            raise HarnessError('Literature queries go to an outside service: remove field, plane, site and record ids')
+        if len(done) >= budget:
+            raise HarnessError(f'Literature budget of {budget} searches is spent')
+        if any(r['query'] == query for r in done):
+            raise HarnessError('This query was already searched; cite its receipt')
+        from .. import literature as lit
+        try:
+            papers = (self.search or lit.search)(query, 8)
+        except Exception as e:                               # not charged: nothing was returned
+            raise HarnessError(f'Literature search unavailable ({str(e)[:160]})') from None
+        rid = self.ledger.new_id('lit')
+        record = dict(id=rid, provider='Valency MCP Bond', query=query, rationale=rationale, actor=self.actor,
+                      papers=papers, budget=dict(used=len(done) + 1, of=budget))
+        self.ledger.put('literature', rid, record)
+        self.ledger.event(self.actor, 'literature', dict(id=rid, query=query, papers=len(papers)))
+        return record
+
+    def apply_to_collection(self, trial):
+        """Apply a correction already scored held-out to all TEM fields and measure each (once per digest)."""
+        self._allowed('apply_to_collection')
+        from .. import collection
+        t = self.ledger.get('trial', trial)
+        if t is None:
+            raise HarnessError(f'No trial {trial}')
+        digest = t['header']['rule_sha256']
+        if not any(e['header']['rule_sha256'] == digest for e in self.ledger.all('evaluation')):
+            raise HarnessError('Only a correction already frozen and scored held-out (submit_rule) is applied')
+        if t['header']['kind'] != 'tracer_prior':
+            raise HarnessError('Only post-processing corrections can be applied to the collection')
+        for prior in self.ledger.all('collection'):
+            if prior['rule_sha256'] == digest:
+                return prior
+        result = collection.apply(t['header']['params'],
+                                  progress=lambda d: self.ledger.event('harness', 'progress', d))
+        rid = self.ledger.new_id('coll')
+        record = dict(id=rid, trial=trial, rule_sha256=digest, **result)
+        self.ledger.put('collection', rid, record)
+        self.ledger.event('harness', 'collection', dict(id=rid, trial=trial, fields=len(result['fields'])))
+        return record
+
+    def collection(self):
+        self._allowed('collection')
+        return self.ledger.all('collection')
+
+    def uncertainties(self):
+        """Recurring problems of the existing TEM segmentation, measured from its predictions (computed once)."""
+        self._allowed('uncertainties')
+        from . import evaluator
+        record = self.ledger.get('measurement', 'uncertainties')
+        if record is None:
+            record = dict(id='uncertainties', kind='uncertainties', **evaluator.uncertainties())
+            self.ledger.put('measurement', 'uncertainties', record)
+            self.ledger.event('harness', 'uncertainties', dict(id='uncertainties', **record['recurring']))
+        return record
+
+    def sbf_sites(self):
+        """Gaps and short runs of the expert-drawn membrane in SBF-SEM plane 0031, which follow() can track."""
+        self._allowed('sbf_sites')
+        from .. import navigate
+        return dict(navigate.summary(), budget=dict(follows=self.bounds['study']['follows'],
+                                                     used=len(self.ledger.all('follow'))))
+
+    def follow(self, site, plane, rationale):
+        """Take one drawn-plane site into one registered SBF-SEM plane; the harness measures and derives the outcome."""
+        self._allowed('follow')
+        from .. import navigate
+        budget = self.bounds['study']['follows']
+        done = self.ledger.all('follow')
+        if not rationale or len(rationale) > 300:
+            raise HarnessError('Give a rationale of at most 300 characters')
+        try:
+            navigate.site(site)
+        except KeyError:
+            raise HarnessError(f'No site {site}; call sbf_sites') from None
+        if plane not in navigate.sources.SBF_PLANES:
+            raise HarnessError(f'Plane must be one of {list(navigate.sources.SBF_PLANES)}')
+        if any(f['site'] == site and f['plane'] == plane for f in done):
+            raise HarnessError(f'{site} was already followed into plane {plane}')
+        if len(done) >= budget:
+            raise HarnessError(f'Follow budget of {budget} is spent')
+        result = navigate.follow(site, plane)
+        rid = self.ledger.new_id('fol')
+        record = dict(id=rid, rationale=rationale, actor=self.actor, **result)
+        self.ledger.put('follow', rid, record)
+        self.ledger.put('measurement', rid, dict(record, kind='follow'))
+        self.ledger.event(self.actor, 'follow', dict(id=rid, site=site, plane=plane, outcome=result['outcome']))
+        return record
+
+    def follows(self):
+        self._allowed('follows')
+        return self.ledger.all('follow')
+
+    def report_discovery(self, observation, evidence, where=''):
+        """Record a pattern the registry and vocabulary cannot explain, for the researcher. Changes nothing."""
+        self._allowed('report_discovery')
+        budget = self.bounds['study']['discoveries']
+        done = self.ledger.all('discovery')
+        if not observation or len(observation) > 600:
+            raise HarnessError('Describe the observation in at most 600 characters')
+        if not evidence:
+            raise HarnessError('Cite the measurements behind it: evidence fields, trials, sites, follows or literature')
+        for e in evidence:
+            head = e.split('.')[0].split('#')[0]
+            if not any(self.ledger.get(kind, head) is not None
+                       for kind in ('evidence', 'trial', 'literature', 'measurement', 'evaluation', 'site')):
+                raise HarnessError(f'Unknown evidence {e}')
+        if len(done) >= budget:
+            raise HarnessError(f'Discovery budget of {budget} reports is spent')
+        rid = self.ledger.new_id('disc')
+        record = dict(id=rid, observation=observation, evidence=list(evidence), where=where,
+                      reported_by=self.actor, status='open')
+        self.ledger.put('discovery', rid, record)
+        self.ledger.event(self.actor, 'discovery', dict(id=rid, where=where, observation=observation[:160]))
+        return record
+
+    def discoveries(self):
+        self._allowed('discoveries')
+        return self.ledger.all('discovery')
+
     def open_case(self, site):
         self._allowed('open_case')
         record = self.ledger.get('site', site)
@@ -467,7 +605,8 @@ class Harness:
     def inbox(self):
         self._allowed('inbox')
         return dict(consultations=[q for q in self.ledger.all('consultation') if q['answer'] is None],
-                    requests=[r for r in self.ledger.all('request') if r['decision'] is None])
+                    requests=[r for r in self.ledger.all('request') if r['decision'] is None],
+                    discoveries=[d for d in self.ledger.all('discovery') if d['status'] == 'open'])
 
     def findings(self):
         self._allowed('findings')

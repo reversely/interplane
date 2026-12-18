@@ -92,7 +92,16 @@ export function correctionName(kind, params = {}) {
   return parts.length ? parts.join(' · ') : 'No change'
 }
 const STEP = {corrections: 'Read the correction registry', evidence: 'Read SBF-SEM evidence', trials: 'Read earlier trials',
-  evaluations: 'Read held-out results', trial: 'Trial', submit_rule: 'Submit for held-out scoring', vocabulary: 'Read the vocabulary'}
+  evaluations: 'Read held-out results', trial: 'Trial', submit_rule: 'Submit for held-out scoring', vocabulary: 'Read the vocabulary',
+  uncertainties: 'Measure where the segmentation struggles', sbf_sites: 'Find sites in the SBF-SEM block',
+  report_discovery: 'Report a discovery', discoveries: 'Read discoveries'}
+const short = (t, n) => t.length > n ? t.slice(0, n - 1) + '…' : t
+function stepName(verbName, args = {}) {
+  if (verbName === 'trial') return `Trial · ${correctionName(args.kind, args.params)}`
+  if (verbName === 'follow') return `Follow ${args.site} into plane ${args.plane}`
+  if (verbName === 'literature') return `Literature · ${short(args.query || '', 60)}`
+  return STEP[verbName] || verbName
+}
 
 function outcome(verbName, text) {
   let d
@@ -105,8 +114,26 @@ function outcome(verbName, text) {
   if (verbName === 'submit_rule') return {text: `held-out ${pp(d.dice_change)} pp` + (d.reused ? ' · stored score' : ''), value: d.dice_change}
   if (verbName === 'evidence') return `floor ${Math.round(d.fragment_floor.floor_nm)} nm · ${d.registration.length + 1} planes`
   if (verbName === 'corrections') return `${Object.keys(d.corrections).length} corrections`
+  if (verbName === 'uncertainties') return `${d.recurring.short_pieces} of ${d.recurring.pieces} pieces < 1 µm`
+  if (verbName === 'sbf_sites') return `${d.gaps} gaps · ${d.short_runs} short runs`
+  if (verbName === 'follow') return d.kind === 'gap' ? `${d.outcome} · crossed ${Math.round(d.crossed_fraction * 100)}%`
+    : `${d.outcome} · covered ${Math.round(d.covered_fraction * 100)}%`
+  if (verbName === 'literature') return `${d.papers.length} papers`
+  if (verbName === 'report_discovery') return 'recorded for the researcher'
   if (Array.isArray(d)) return `${d.length} record${d.length === 1 ? '' : 's'}`
   return ''
+}
+
+// What a viewer should read without opening the card: papers found, a discovery's text.
+function detail(card, text) {
+  let d
+  try { d = JSON.parse(text) } catch { return }
+  const lines = card.dataset.verb === 'literature' ? d.papers.slice(0, 3).map(p => `${short(p.title, 90)} (${(p.date || '').slice(0, 4)})`)
+    : card.dataset.verb === 'report_discovery' ? [d.observation] : []
+  if (!lines.length) return
+  const box = el('span', '', card.querySelector('summary'))
+  box.className = 'detail'
+  lines.forEach(l => { el('span', l, box) })
 }
 
 const verdict = (t, submitted) => submitted.has(t.id) ? 'Submitted' : t.worst_fold_dice_change > 0 ? 'Passes' : 'Fails'
@@ -174,7 +201,7 @@ export function studyView(ctx) {
       const card = el('details', '', steps)
       card.className = 'step'
       const s = el('summary', '', card)
-      const name = it.verb === 'trial' ? `Trial · ${correctionName(it.args.kind, it.args.params)}` : (STEP[it.verb] || it.verb)
+      const name = stepName(it.verb, it.args)
       el('strong', name, s)
       const out = el('span', '…', s)
       out.className = 'out running'
@@ -200,6 +227,7 @@ export function studyView(ctx) {
       }
       const o = outcome(card.dataset.verb, it.text)
       out.textContent = typeof o === 'string' ? o : o.text
+      detail(card, it.text)
       out.className = 'out ' + (typeof o === 'string' ? '' : tone(o.value))
       el('pre', it.text, card).className = 'raw'
       return
@@ -227,7 +255,7 @@ export function studyView(ctx) {
   tabs.className = 'tabs'
   tabs.setAttribute('role', 'tablist')
   const panes = {}
-  for (const name of ['Held-out', 'Ledger']) {
+  for (const name of ['Held-out', '3D', 'Collection', 'Ledger']) {
     const b = el('button', name, tabs)
     b.setAttribute('role', 'tab')
     const pane = el('div', '', measureCol)
@@ -237,6 +265,84 @@ export function studyView(ctx) {
   }
   panes['Held-out'][0].click()
   const heldBox = panes['Held-out'][1]
+  const depthBox = panes['3D'][1]
+  const collectionBox = panes['Collection'][1]
+  const percent = x => x == null ? '–' : Math.round(100 * x) + '%'
+
+  // 3D: every follow of a drawn-plane site into a registered plane, with the outcome the harness derived
+  function showFollows(follows) {
+    depthBox.replaceChildren()
+    if (!follows.length) { el('p', 'No SBF-SEM sites followed yet.', depthBox).className = 'empty'; return }
+    const count = (kind, outcomes) => outcomes.map(o => `${follows.filter(f => f.kind === kind && f.outcome === o).length} ${o}`).join(' · ')
+    const head = el('div', '', depthBox)
+    head.className = 'headline'
+    el('strong', String(follows.length), head)
+    el('span', 'sites followed through the SBF-SEM block', head)
+    el('p', `Gaps: ${count('gap', ['closed', 'partial', 'open', 'lost'])}`, depthBox).className = 'what'
+    el('p', `Short runs: ${count('short', ['present', 'absent'])}`, depthBox).className = 'what'
+    const table = el('table', '', depthBox)
+    table.className = 'fields'
+    const hr = el('tr', '', el('thead', '', table))
+    for (const h of ['Site', 'Plane', 'Length nm', 'Measured', 'Outcome']) el('th', h, hr)
+    const body = el('tbody', '', table)
+    for (const f of follows) {
+      const tr = el('tr', '', body)
+      el('td', f.site, tr)
+      el('td', f.plane, tr).className = 'v'
+      el('td', String(Math.round(f.length_nm)), tr).className = 'v'
+      el('td', f.kind === 'gap' ? `crossed ${percent(f.crossed_fraction)}` : `covered ${percent(f.covered_fraction)}`, tr).className = 'v'
+      const o = el('td', f.outcome, tr)
+      o.className = 'outcome ' + f.outcome
+      o.title = f.meaning
+      tr.title = f.rationale
+    }
+  }
+
+  // Collection: a frozen correction applied to every TEM field, measured with and without it
+  function showCollection(records, evaluations) {
+    collectionBox.replaceChildren()
+    const r = records.at(-1)
+    if (!r) {
+      el('p', evaluations.length ? 'The submitted correction has not been applied to the collection yet.'
+        : 'Submit a correction for held-out scoring first; then it can be applied to all fields.', collectionBox).className = 'empty'
+      if (evaluations.length) {
+        const b = el('button', 'Apply to all fields', collectionBox)
+        b.className = 'primary'
+        b.onclick = async () => {
+          b.disabled = true; b.textContent = 'Measuring every field…'
+          try { await verb('apply_to_collection', {trial: evaluations.at(-1).trial}); poll() } catch (e) { notify(e.message); b.disabled = false; b.textContent = 'Apply to all fields' }
+        }
+      }
+      return
+    }
+    const rows = Object.entries(r.fields)
+    const median = xs => { const v = xs.filter(x => x != null).sort((a, b) => a - b); return v.length ? v[Math.floor(v.length / 2)] : null }
+    const fresh = rows.filter(([, v]) => !v.in_training)
+    const head = el('div', '', collectionBox)
+    head.className = 'headline'
+    el('strong', String(rows.length), head)
+    el('span', `fields · ${correctionName('tracer_prior', r.params)}`, head)
+    el('p', `Median interruptions per 10 µm on the ${fresh.length} fields never used in training: `
+      + `${median(fresh.map(([, v]) => v.control.interruptions_per_10um))} → ${median(fresh.map(([, v]) => v.corrected.interruptions_per_10um))}`, collectionBox).className = 'what'
+    el('p', 'Annotated fields trained this head: their rows describe the pipeline, not an evaluation.', collectionBox).className = 'what muted'
+    const table = el('table', '', collectionBox)
+    table.className = 'fields'
+    const hr = el('tr', '', el('thead', '', table))
+    for (const h of ['Field', 'nm/px', 'Interruptions / 10 µm', 'Length µm', 'Thickness nm']) el('th', h, hr)
+    const body = el('tbody', '', table)
+    const arrow = (a, b) => `${a ?? '–'} → ${b ?? '–'}`
+    for (const [f, v] of rows) {
+      const tr = el('tr', '', body)
+      const a = el('a', f, el('td', '', tr))
+      a.href = '#'
+      a.onclick = ev => { ev.preventDefault(); state.layers = {...(state.layers || {}), pixels: true, segmentation: true}; navigate('tem', f) }
+      if (v.in_training) el('small', 'training', a.parentElement)
+      el('td', String(v.pitch_nm), tr).className = 'v'
+      el('td', arrow(v.control.interruptions_per_10um, v.corrected.interruptions_per_10um), tr).className = 'v'
+      el('td', arrow(v.control.course_um, v.corrected.course_um), tr).className = 'v'
+      el('td', arrow(v.control.thickness_median_nm, v.corrected.thickness_median_nm), tr).className = 'v'
+    }
+  }
   const feed = el('ol', '', panes['Ledger'][1])
   feed.className = 'events'
 
@@ -325,6 +431,11 @@ export function studyView(ctx) {
     if (e.verb === 'freeze') return 'sha256 ' + p.sha256.slice(0, 12)
     if (e.verb === 'evaluated') return `held-out ${pp(p.dice_change)} pp`
     if (e.verb === 'evidence') return `floor ${p.floor_nm} nm`
+    if (e.verb === 'follow') return `${p.site} → plane ${p.plane}: ${p.outcome}`
+    if (e.verb === 'literature') return `Valency · ${p.papers} papers · ${short(p.query, 70)}`
+    if (e.verb === 'discovery') return short(p.observation, 110)
+    if (e.verb === 'collection') return `applied to ${p.fields} fields`
+    if (e.verb === 'uncertainties') return `${p.short_pieces} of ${p.pieces} pieces < 1 µm`
     if (e.verb === 'submit_rule' && p.reused) return 'stored score returned'
     return Object.keys(p).join(', ')
   }
@@ -383,9 +494,11 @@ export function studyView(ctx) {
         if (data.items.length) steps.scrollTop = opening && current?.state !== 'running' ? 0 : steps.scrollHeight
       } else if (!steps.childElementCount) el('p', 'No runs yet.', steps).className = 'empty'
       await showLedger()
-      const [trials, evaluations] = await Promise.all([verb('trials'), verb('evaluations')])
+      const [trials, evaluations, follows, collection] = await Promise.all([verb('trials'), verb('evaluations'), verb('follows'), verb('collection')])
       status(active, trials)
       await showResults(trials, evaluations, progressNote)
+      showFollows(follows)
+      showCollection(collection, evaluations)
       if (!dead) timer = setTimeout(poll, active ? 1500 : 10000)
     } catch (e) { notify(e.message); if (!dead) timer = setTimeout(poll, 10000) }
   }

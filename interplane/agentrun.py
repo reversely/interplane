@@ -16,24 +16,40 @@ from .paths import ROOT, RUNS
 
 FOLDER = RUNS / 'agent' / json.loads((ROOT / 'config' / 'harness.json').read_text())['study']['id']   # runs per study
 BRIEF = """You are the model role in the interplane harness. The data are human-lung TEM fields (2D) with
-expert drawings of the basal lamina, and a registered SBF-SEM stack (3D) with one expert-drawn plane.
+expert drawings of the basal lamina, and a registered SBF-SEM block (3D, 7 planes) with one expert-drawn plane.
 
 Goal: make the automated basal-lamina segmentation measure the membrane more correctly (interruptions,
 continuity, thickness), using only corrections from the harness registry. The harness measures and
 scores; you decide what to try. You never see images or drawings, only measurements.
 
-1. Read the registry (corrections) and the SBF-SEM evidence (evidence), and the trials already run.
-2. Run at most {trials} trials. Each must use a registered correction, and its rationale must say which
-   evidence sets its values (at most 400 characters). Prefer changes that help every fold over changes that help on average.
-3. Submit at most one correction for held-out scoring (submit_rule), only if its worst fold improved.
-4. Before each call, say in one sentence why. End with a report of at most five sentences: what you kept,
-   what you rejected and why, the measured effect, and what remains unknown."""
-RUN_TOOLS = ('corrections', 'evidence', 'trial', 'trials', 'submit_rule', 'evaluations')   # the study, nothing else
+1. 2D: find where the existing segmentation struggles (uncertainties) and read the registry (corrections)
+   and the trials already run.
+2. 3D: use the SBF-SEM block to explain it. Read the evidence, list the drawn-plane sites (sbf_sites) and
+   follow at most {follows} of them into neighbouring planes, to learn whether short stretches are real
+   membrane and whether gaps are openings or the sheet leaving the section.
+3. Literature: at most {searches} searches, in plain public language, for how the problem is handled.
+4. Back to 2D: run at most {trials} trials. Each must use a registered correction; its rationale (at most
+   400 characters) says which evidence sets its values, and evidence cites the ids (sbf fields, fol-, lit-,
+   uncertainties, earlier trials). Prefer changes that help every fold over changes that help on average.
+5. Submit at most one correction for held-out scoring (submit_rule), only if its worst fold improved, then
+   apply it to the whole collection of TEM fields (apply_to_collection).
+6. If you find a pattern no registered correction can address, report it (report_discovery) with its evidence.
+7. Before each call, say in one sentence why. End with a report of at most six sentences: what the 3D
+   evidence showed, what you kept, what you rejected and why, the measured effect, and what remains unknown."""
+RUN_TOOLS = ('uncertainties', 'corrections', 'evidence', 'sbf_sites', 'follow', 'literature', 'trial', 'trials',
+             'submit_rule', 'evaluations', 'apply_to_collection', 'report_discovery', 'discoveries', 'follows')   # the study, nothing else
 _lock = threading.Lock()
+
+
+def _brief(trials):
+    study = json.loads((ROOT / 'config' / 'harness.json').read_text())['study']
+    return BRIEF.format(trials=trials, follows=min(12, study['follows']), searches=study['literature_searches'])
+
+
 _active = {}
 
 
-def start(trials=6, max_turns=40, model=None):
+def start(trials=6, max_turns=60, model=None):
     with _lock:
         if any(p.poll() is None for p in _active.values()):
             raise RuntimeError('An agent run is already active')
@@ -43,14 +59,14 @@ def start(trials=6, max_turns=40, model=None):
         run = 'run-' + uuid.uuid4().hex[:10]
         FOLDER.mkdir(parents=True, exist_ok=True)
         log = (FOLDER / f'{run}.jsonl').open('w', encoding='utf-8')
-        cmd = [exe, '-p', BRIEF.format(trials=trials), '--mcp-config', str(ROOT / '.mcp.json'),
+        cmd = [exe, '-p', _brief(trials), '--mcp-config', str(ROOT / '.mcp.json'),
                '--strict-mcp-config', '--allowedTools', ','.join(f'mcp__interplane__{v}' for v in RUN_TOOLS),
                '--disallowedTools', 'Bash,Edit,Write,Read,Glob,Grep,WebFetch,WebSearch,Agent,NotebookEdit',
                '--output-format', 'stream-json', '--verbose', '--max-turns', str(max_turns)]
         if model:
             cmd += ['--model', model]
         meta = dict(id=run, started=time.time(), trials=trials, max_turns=max_turns, model=model,
-                    brief=BRIEF.format(trials=trials))
+                    brief=_brief(trials))
         (FOLDER / f'{run}.json').write_text(json.dumps(meta, indent=1))
         env = dict(os.environ, MCP_TOOL_TIMEOUT='3600000')   # retraining trials run for minutes
         _active[run] = subprocess.Popen(cmd, cwd=ROOT, stdout=log, stderr=subprocess.STDOUT,
