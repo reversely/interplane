@@ -22,7 +22,7 @@ def _fetch(args):
 def _encode(args):
     fields = sorted(sources.marked()) if args.fields == ['marked'] else args.fields
     for f in fields:
-        image, _, _ = sources.tem_field(f)
+        image = sources.sbf_plane(f) if f in sources.SBF_PLANES else sources.tem_field(f)[0]
         started = time.monotonic()
         key = encoder.extract(image, progress=lambda i, n: (i % 50 == 0 or i == n) and
                               print(f'{f}: {i}/{n} tiles, {time.monotonic() - started:.0f}s', flush=True))
@@ -45,7 +45,7 @@ def main(argv=None):
     f.add_argument('fields', nargs='*', default=['all'])
     f.add_argument('--sbf', action='store_true', help='also fetch the SBF-SEM planes')
     e = sub.add_parser('encode', help='extract frozen tokens (blocks 6 and 12, stride 112)')
-    e.add_argument('fields', nargs='*', default=['marked'])
+    e.add_argument('fields', nargs='*', default=['marked'], help='TEM fields, "marked", or SBF-SEM planes such as 0031')
     r = sub.add_parser('reproduce', help='score the saved heads in models/')
     r.add_argument('model', choices=sorted(benchmark.MODELS_SPEC))
     t = sub.add_parser('refit', help='retrain a model from source files and score it')

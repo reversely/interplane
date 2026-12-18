@@ -17,14 +17,21 @@ from functools import lru_cache
 
 import numpy as np
 
-from .. import heads, rules, sources
+from .. import heads, morphology, rules, sources, training
 from ..metrics import binary_metrics, region_mean
 from ..paths import ROOT, RUNS
 from .contract import NotAvailable
 from .ledger import canonical
 
-APPLICABLE = {'tracer_prior': {'extend_logit', 'min_fragment_nm'}}
-LIMITS = {'extend_logit': (0.0, 5.0), 'min_fragment_nm': (0.0, 20000.0)}
+REGISTRY = json.loads((ROOT / 'config' / 'corrections.json').read_text())
+APPLICABLE, LIMITS, VALUES = {}, {}, {}
+for _name, _c in REGISTRY['corrections'].items():
+    APPLICABLE.setdefault(_c['kind'], set()).add(_c['parameter'])
+    if 'range' in _c:
+        LIMITS[_c['parameter']] = tuple(_c['range'])
+    else:
+        VALUES[_c['parameter']] = [sorted(v) for v in _c['values']]
+DEFAULTS = {'extend_logit': 0.0, 'min_fragment_nm': 0.0, 'sbf_planes': []}
 
 
 def digest(obj):
@@ -39,17 +46,29 @@ def freeze(ledger, rule):
 
 
 def applicable(kind, params):
-    """Return params with defaults, or raise NotAvailable naming what cannot be applied."""
+    """Return params with defaults, or raise NotAvailable naming what the registry does not allow."""
     allowed = APPLICABLE.get(kind, set())
     unknown = set(params) - allowed
     if not allowed or unknown:
-        raise NotAvailable(f'The rule is frozen, but parameters {sorted(unknown) or kind} have no application yet '
-                           f'(applicable to tracer_prior: {sorted(APPLICABLE["tracer_prior"])})')
-    for k, v in params.items():
-        lo, hi = LIMITS[k]
-        if not lo <= v <= hi:
-            raise NotAvailable(f'{k} must lie in [{lo}, {hi}]')
-    return {k: float(params.get(k, 0.0)) for k in sorted(allowed)}
+        listed = {k: sorted(v) for k, v in APPLICABLE.items()}
+        raise NotAvailable(f'The rule is frozen, but parameters {sorted(unknown) or kind} have no application yet: '
+                           f'only registered corrections are accepted {listed} (config/corrections.json)')
+    out = {}
+    for k in sorted(allowed):
+        v = params.get(k, DEFAULTS[k])
+        if k in LIMITS:
+            lo, hi = LIMITS[k]
+            if not isinstance(v, (int, float)) or not lo <= v <= hi:
+                raise NotAvailable(f'{k} must lie in [{lo}, {hi}]')
+            v = float(v)
+        else:
+            v = sorted(v) if isinstance(v, (list, tuple)) else v
+            if v not in VALUES[k]:
+                raise NotAvailable(f'{k} must be one of {VALUES[k]}')
+            if 'propagated' in k and not REGISTRY['switches']['propagated_labels']['enabled']:
+                raise NotAvailable('Propagated labels are switched off in config/corrections.json')
+        out[k] = v
+    return out
 
 
 @lru_cache(maxsize=1)
@@ -67,10 +86,22 @@ def _commit():
 
 def header(kind, params, scope):
     f = folds()
+    per_fold = {}
+    for g, r in f.items():
+        entry = dict(fields=r['train'] if scope == 'training' else r['test'])
+        if kind == 'retrain':
+            for side, planes in (('rule', params['sbf_planes']), ('control', [])):
+                receipt = json.loads((training.folder(g, planes) / 'receipt.json').read_text())
+                entry[side] = dict(head_sha256=receipt['head_sha256'], threshold=receipt['threshold'],
+                                   sbf_planes=receipt['sbf_planes'], fit_seconds=receipt['seconds'])
+        else:
+            entry.update(model_sha256=r['sha256'], threshold=r['thresholds']['overlap'])
+        per_fold[g] = entry
     return dict(kind=kind, params=params, rule_sha256=digest(dict(kind=kind, params=params)), scope=scope,
-                segmentation='joint', commit=_commit(),
-                folds={g: dict(model_sha256=r['sha256'], threshold=r['thresholds']['overlap'],
-                               fields=r['train'] if scope == 'training' else r['test']) for g, r in f.items()})
+                segmentation='joint' if kind != 'retrain' else 'joint, retrained per fold',
+                registry_sha256=hashlib.sha256((ROOT / 'config' / 'corrections.json').read_bytes()).hexdigest(),
+                switches={k: v['enabled'] for k, v in REGISTRY['switches'].items()},
+                commit=_commit(), folds=per_fold)
 
 
 def fold_map(fold, field):
@@ -104,36 +135,97 @@ def _summary(rows):
     return {k: None if v is None else round(v, 6) for k, v in means.items()}
 
 
-def _score(fold, fields, params):
+def masks(kind, fold, field, params):
+    """(rule mask, control mask) for one field under one fold, for either correction kind."""
+    truth, pitch = _truth(field)
+    if kind == 'retrain':
+        rec = folds()[fold]
+        scope = 'train' if field in rec['train'] else 'test'
+        out = []
+        for planes in (params['sbf_planes'], []):
+            label = f"retraining {fold} {'with SBF-SEM ' + ', '.join(planes) if planes else 'control'}"
+            _, receipt = training.cached_fit(fold, rec['train'], planes,
+                                             log=lambda m, label=label: _report(dict(step=label, detail=m)))
+            out.append(training.score_map(fold, planes, field) >= receipt['threshold'])
+        return out[0], out[1]
     threshold = folds()[fold]['thresholds']['overlap']
-    rows = {}
+    score = fold_map(fold, field)
+    return rules.continuity(score, threshold, pitch, **params), score >= threshold
+
+
+_PROGRESS = [None]
+
+
+def _report(d):
+    if _PROGRESS[0]:
+        _PROGRESS[0](d)
+
+
+def _morph_brief(m):
+    return dict(course_um=m['course_um'], pieces=m['pieces'], continuity=m['continuity'],
+                interruptions_per_10um=m['interruptions']['per_10um'], thickness_median_nm=m['thickness_nm']['median'])
+
+
+@lru_cache(maxsize=64)
+def _drawn_morphology(field):
+    image, truth, pitch = sources.tem_field(field)
+    return _morph_brief(morphology.measure(image, truth, pitch))
+
+
+def _score(kind, fold, fields, params, morph=False):
+    """Per-field metrics for rule and control; with morph, measured morphology for rule, control and drawing."""
+    on, off, shape = {}, {}, {}
     for f in fields:
         truth, pitch = _truth(f)
-        rows[f] = binary_metrics(rules.continuity(fold_map(fold, f), threshold, pitch, **params), truth)
-    return rows
+        a, b = masks(kind, fold, f, params)
+        on[f], off[f] = binary_metrics(a, truth), binary_metrics(b, truth)
+        if morph:
+            image = sources.tem_field(f)[0]
+            shape[f] = dict(rule=_morph_brief(morphology.measure(image, a, pitch)),
+                            control=_morph_brief(morphology.measure(image, b, pitch)), drawing=_drawn_morphology(f))
+    return on, off, shape
 
 
-def training(kind, params):
+def _interruption_error(shape, groups):
+    """Equal-region mean |segmented - drawn| interruptions per 10 um, for rule and control."""
+    out = {}
+    for side in ('rule', 'control'):
+        rows = {f: dict(e=abs((v[side]['interruptions_per_10um'] or 0) - (v['drawing']['interruptions_per_10um'] or 0)))
+                for f, v in shape.items()}
+        out[side] = round(region_mean(rows, {f: groups[f] for f in rows}, 'e'), 3) if rows else None
+    return out
+
+
+def training(kind, params, progress=None):
     """Per-fold training-field scores, rule against control. No held-out field is read."""
     params = applicable(kind, params)
     per_fold = {}
-    for g, rec in folds().items():
-        on, off = _score(g, rec['train'], params), _score(g, rec['train'], {})
-        a, b = _summary(on), _summary(off)
-        per_fold[g] = dict(rule=a, control=b, dice_change=round(a['dice'] - b['dice'], 6))
+    _PROGRESS[0] = progress
+    try:
+        for i, (g, rec) in enumerate(folds().items()):
+            _report(dict(step=f'scoring fold {g}', detail=f'{i + 1} of {len(folds())}'))
+            per_fold[g] = _fold(kind, g, rec, params)
+    finally:
+        _PROGRESS[0] = None
     changes = [v['dice_change'] for v in per_fold.values()]
     return dict(header=header(kind, params, 'training'), folds=per_fold,
                 mean_dice_change=round(float(np.mean(changes)), 6),
                 worst_fold_dice_change=round(float(np.min(changes)), 6))
 
 
+def _fold(kind, g, rec, params):
+    on, off, _ = _score(kind, g, rec['train'], params)
+    a, b = _summary(on), _summary(off)
+    return dict(rule=a, control=b, dice_change=round(a['dice'] - b['dice'], 6))
+
+
 def held_out(kind, params):
-    """Score every fold's held-out region once: rule on versus control."""
+    """Score every fold's held-out region once: rule on versus control, with measured morphology."""
     params = applicable(kind, params)
-    on, off = {}, {}
+    on, off, shape = {}, {}, {}
     for g, rec in folds().items():
-        on.update(_score(g, rec['test'], params))
-        off.update(_score(g, rec['test'], {}))
+        a, b, m = _score(kind, g, rec['test'], params, morph=True)
+        on.update(a); off.update(b); shape.update(m)
     groups = _groups()
     regions = {}
     for f in on:
@@ -141,10 +233,11 @@ def held_out(kind, params):
     a, b = _summary(on), _summary(off)
     return dict(header=header(kind, params, 'held_out'), rule_summary=a, control_summary=b,
                 dice_change=round(a['dice'] - b['dice'], 6),
+                interruption_error=_interruption_error(shape, groups),
                 regions={g: dict(rule=_summary({f: on[f] for f in fs}), control=_summary({f: off[f] for f in fs}))
                          for g, fs in sorted(regions.items())},
-                fields={f: dict(rule_dice=round(on[f]['dice'], 6), control_dice=round(off[f]['dice'], 6))
-                        for f in sorted(on)})
+                fields={f: dict(rule_dice=round(on[f]['dice'], 6), control_dice=round(off[f]['dice'], 6),
+                                morphology=shape[f]) for f in sorted(on)})
 
 
 def evaluate(ledger, rule, bounds):

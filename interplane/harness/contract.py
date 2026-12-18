@@ -16,7 +16,7 @@ CASE_VERBS = {'fields', 'view', 'triage', 'open_case', 'classify', 'counterparts
               'step', 'record_outcome', 'submit_verdict', 'propose_rule', 'consult', 'case', 'cases',
               'vocabulary', 'feed'}
 # Study verbs: the 3D evidence, headed training trials (hill climbing) and one frozen held-out score per rule.
-STUDY_VERBS = {'evidence', 'trial', 'trials', 'submit_rule', 'evaluations'}
+STUDY_VERBS = {'corrections', 'evidence', 'trial', 'trials', 'submit_rule', 'evaluations'}
 ROLE_VERBS = {
     MODEL: CASE_VERBS | STUDY_VERBS | {'request'},
     RESEARCHER: CASE_VERBS | STUDY_VERBS | {'answer', 'approve', 'decline', 'accept_term', 'close_finding', 'findings', 'inbox'},
@@ -139,6 +139,13 @@ class Harness:
             self.ledger.event('harness', 'evidence', dict(id='sbf', floor_nm=record['fragment_floor']['floor_nm']))
         return record
 
+    def corrections(self):
+        """The registry of documented corrections; the harness refuses anything else."""
+        self._allowed('corrections')
+        from . import evaluator
+        r = evaluator.REGISTRY
+        return dict(corrections=r['corrections'], switches=r['switches'], refused=r['refused'])
+
     def trial(self, kind, params, rationale, parent=None, evidence=()):
         """Score a candidate rule on training fields only. Every trial is a headed ledger record."""
         self._allowed('trial')
@@ -157,7 +164,10 @@ class Harness:
         problem = derivation.check_rule(kind, params)
         if problem:
             raise HarnessError(problem)
-        scored = evaluator.training(kind, params)
+        number = len(done) + 1
+        self.ledger.event(self.actor, 'trial_started', dict(number=number, kind=kind, params=params, rationale=rationale))
+        scored = evaluator.training(kind, params, progress=lambda d: self.ledger.event('harness', 'progress',
+                                                                                      dict(d, trial=number)))
         record = dict(id=self.ledger.new_id('trial'), number=len(done) + 1, actor=self.actor, rationale=rationale,
                       parent=parent, evidence=list(evidence), budget=dict(used=len(done) + 1, of=budget), **scored)
         self.ledger.put('trial', record['id'], record)
@@ -187,6 +197,9 @@ class Harness:
                                  'submission is spent.')
         if spent >= limit:
             raise HarnessError('Held-out submissions are spent; the researcher must approve another')
+        if t['worst_fold_dice_change'] <= 0:
+            raise HarnessError(f"Trial {t['number']} was rejected on training (worst fold "
+                               f"{100 * t['worst_fold_dice_change']:+.2f} pp); only kept corrections are scored held-out")
         rule = dict(id=self.ledger.new_id('rule'), case_id=None, kind=h['kind'], params=h['params'],
                     trial=trial, rationale=rationale, actor=self.actor)
         self.ledger.put('rule', rule['id'], rule)

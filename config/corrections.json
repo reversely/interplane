@@ -1,0 +1,50 @@
+{
+  "status": "Registry agreed with the researcher 2026-12-17. The harness accepts only these corrections; any other kind or parameter is refused.",
+  "switches": {
+    "propagated_labels": {
+      "enabled": false,
+      "description": "Propagate the expert 0031 drawing to neighbouring registered planes and use the propagated labels for training only. Machine-made labels (pseudo-labelling); shown for review and recorded in every header.",
+      "citation": "Lee D-H. Pseudo-Label: the simple and efficient semi-supervised learning method for deep neural networks. ICML Workshop on Challenges in Representation Learning, 2013."
+    }
+  },
+  "corrections": {
+    "hysteresis": {
+      "kind": "tracer_prior",
+      "parameter": "extend_logit",
+      "range": [0.0, 5.0],
+      "does": "A weaker pixel joins the membrane only if its score is within this many logits of the threshold and it connects to a confident detection.",
+      "citation": "Canny J. A computational approach to edge detection. IEEE Trans Pattern Anal Mach Intell. 1986;8(6):679-698. doi:10.1109/TPAMI.1986.4767851",
+      "acceptable_if": [
+        "Only pixels the model itself scored are added; no membrane is drawn in.",
+        "The value is fixed before any held-out image is scored."
+      ]
+    },
+    "minimum_size": {
+      "kind": "tracer_prior",
+      "parameter": "min_fragment_nm",
+      "range": [0.0, 20000.0],
+      "does": "Pieces whose extent is shorter than this length are removed.",
+      "citation": "Vincent L. Morphological area openings and closings for grey-scale images. In: Shape in Picture. NATO ASI Series F 126. Springer; 1994:197-208.",
+      "acceptable_if": [
+        "The length is set before scoring from evidence outside the test images (here: SBF-SEM run lengths).",
+        "Every removed piece is reported and shown, never hidden."
+      ]
+    },
+    "sbf_training": {
+      "kind": "retrain",
+      "parameter": "sbf_planes",
+      "values": [[], ["0031"]],
+      "does": "Retrain every region's model with the expert-drawn SBF-SEM plane added to its training rows; the recipe is otherwise unchanged.",
+      "citation": "Roels J, et al. Domain adaptive segmentation in volume electron microscopy imaging. ISBI 2019. arXiv:1810.09734; Bermudez-Chacon R, et al. Visual correspondences for unsupervised domain adaptation on electron microscopy images. IEEE Trans Med Imaging (epub 2019), PMID 31603817.",
+      "acceptable_if": [
+        "Added labels are human annotations (machine-propagated labels only when the propagated_labels switch is on).",
+        "No held-out TEM image is used in training."
+      ]
+    }
+  },
+  "refused": {
+    "gap_bridging": "Drawing membrane across a gap fabricates the interruptions the analysis measures.",
+    "editing_measurements": "Measured values are never altered after the fact.",
+    "held_out_tuning": "Nothing is tuned on held-out images; they are scored once per frozen correction."
+  }
+}
