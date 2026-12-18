@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>INTERPLANE · Microscopy</title>
+<link rel="stylesheet" href="/assets/style.css">
+<link rel="stylesheet" href="/assets/prediction.css">
+<script type="module" src="/assets/app.js"></script>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="mark"><i></i><i></i><i></i></span>INTERPLANE</div>
+  <div class="source"><select id="collections" aria-label="Collection"></select></div>
+  <nav>
+    <a class="reconstruction" href="http://127.0.0.1:8767/?workspace=reconstruction">Reconstruction ↗</a>
+    <button id="import" data-i="plus">Import</button>
+    <button id="validate" data-i="check">Validation</button>
+    <button id="history" data-i="clock">History</button>
+  </nav>
+</header>
+<div id="message" role="status" hidden></div>
+<main hidden>
+  <section class="heading">
+    <div id="modes" class="cluster">
+      <button id="collection" data-i="columns">Collection</button>
+      <button id="tem">TEM</button>
+      <button id="serial">SBF-SEM</button>
+      <button id="prediction">Conditional prediction</button>
+      <button id="virtual" data-i="layers">Virtual sectioning</button>
+    </div>
+    <div class="actions">
+      <span id="object"></span>
+      <button id="execution" data-i="clock"></button>
+      <button id="commission" class="primary">Run morphology analysis</button>
+    </div>
+  </section>
+  <section id="library"></section>
+  <section id="conditional" hidden></section>
+  <section id="bench" hidden></section>
+  <section id="nativeView" hidden>
+  <div class="row" id="objects"></div>
+  <div class="row" id="viewActions">
+    <button id="relation" data-i="link">Compare magnifications</button>
+    <div class="actions">
+      <span id="status" aria-live="polite"></span>
+      <button id="notes" data-i="note" title="Notes"></button>
+      <button id="export" data-i="download" title="Export saved revision"></button>
+      <button id="save" data-i="save">Save revision</button>
+    </div>
+  </div>
+  <div class="tools">
+    <div class="cluster" id="layouts">
+      <button data-mode="all" data-i="columns">Compare</button>
+      <button data-mode="single" data-i="square">Single</button>
+    </div>
+    <div class="cluster">
+      <button id="pan" data-i="move" title="Pan image (V)">Pan</button>
+      <button id="line" data-i="line" title="Drag a sampling line (L)">Profile</button>
+      <button id="roi" data-i="square" title="Draw a region (B)">Region</button>
+      <button id="dropRegion" data-i="trash" title="Clear region"></button>
+      <button id="undo" data-i="undo" title="Undo profile or region edit"></button>
+    </div>
+    <div class="cluster">
+      <button id="out" data-i="minus" title="Zoom out"></button>
+      <output id="zoom"></output>
+      <button id="in" data-i="plus" title="Zoom in"></button>
+      <button id="fit" data-i="fit" title="Fit active image (F)"></button>
+      <button id="native" title="One image pixel per screen pixel">1:1</button>
+    </div>
+    <div class="cluster layers">
+      <button id="raw" title="Show only original pixels (R)">Raw</button>
+      <button id="drawing" data-i="layers" title="Show available reference drawings (D)">Drawings</button>
+      <button id="display" data-i="sliders" title="Display settings">Display</button>
+    </div>
+  </div>
+  <div id="tabs"></div>
+  <div id="split"><section id="viewers" aria-label="Acquisitions"></section><aside id="inspector" hidden></aside></div>
+  <div class="info">
+    <span id="calibration"></span>
+    <span id="instruction">Drag to pan · Scroll to zoom</span>
+  </div>
+  <div class="lower">
+    <section class="card" id="series">
+      <div class="row">
+        <h2>Serial planes</h2><span id="serialCount"></span>
+        <div class="actions"><button id="prev" title="Previous plane (←)" data-i="left"></button><button id="next" title="Next plane (→)" data-i="right"></button></div>
+      </div>
+      <div id="strip"></div>
+      <div class="row foot"><span id="spacing"></span><span id="depth"></span></div>
+    </section>
+    <section class="card chart">
+      <div class="row">
+        <h2>Intensity profile</h2>
+        <div id="legend"></div>
+        <div class="actions"><button id="clear" title="Clear active profile" data-i="trash"></button><button id="csv" data-i="download" title="Export profiles as CSV"></button></div>
+      </div>
+      <div id="plot"><canvas id="graph"></canvas><output id="sample"></output></div>
+      <div class="row foot"><span id="profileInfo"></span><span id="length"></span></div>
+    </section>
+  </div>
+  </section>
+</main>
+<section id="empty" hidden><h1>Open a microscopy collection</h1><p>0 acquisitions · Import calibrated images or a serial stack.</p><button class="primary" id="start">Import images</button></section>
+<dialog id="panel">
+  <div class="row"><h2 id="panelTitle"></h2><button id="close" title="Close" data-i="x"></button></div>
+  <div id="content"></div>
+</dialog>
+<template id="upload">
+  <form>
+    <label>Collection name<input name="title" required maxlength="100" placeholder="Tissue and specimen ID"></label>
+    <label>Start with<select name="parent"><option value="">Empty collection</option></select></label>
+    <label>Acquisition<select name="kind"><option>TEM</option><option>SEM</option><option>SBF-SEM</option></select></label>
+    <div class="pair"><label>X · nm/px<input type="number" name="x" min="0.0001" step="any" required></label>
+    <label>Y · nm/px<input type="number" name="y" min="0.0001" step="any" required></label></div>
+    <label hidden>Cut step · nm<input type="number" name="step" min="0.0001" step="any" placeholder="Unknown"></label>
+    <label>Greyscale TIFF or PNG<input type="file" accept=".tif,.tiff,.png" multiple name="files" required></label>
+    <p>Use one calibration per import. Check the order below. TIFF pages follow file order. Maximum 256 MiB.</p>
+    <ol></ol><p class="error"></p><button class="primary">Import collection</button>
+  </form>
+</template>
+</body>
+</html>
