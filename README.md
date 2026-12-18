@@ -38,7 +38,7 @@ evidence it builds a candidate rule and tests it on training regions only (D). T
 rule is frozen and scored once on held-out regions against the unmodified pipeline (E). Every step
 is recorded for the researcher (F).
 
-<p align="center"><img src="design/assets/workflow.png" width="100%" alt="The loop: TEM input and uncertainties, SBF-SEM investigation, candidate rule and training trials, held-out evaluation, ledger"></p>
+<p align="center"><img src="design/assets/workflow.png" width="100%" alt="Workflow: TEM input and uncertainties, SBF-SEM investigation, candidate rule and training trials, held-out evaluation, ledger"></p>
 
 ### System architecture
 

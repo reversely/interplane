@@ -6,9 +6,8 @@ DARK = {
  'computing': """body{background:#091015!important} text{fill:#f5f8f8!important} .st,.pk{fill:#bcc9d1!important} .lb{fill:#85f5d2!important}
   .c,.x,.db{fill:#0f1a21!important;stroke:#ffffff80!important} .pkg{fill:#ffffff0a!important;stroke:#ffffff45!important} .b{stroke:#ffffff45!important}
   .w,.wd{stroke:#85f5d2!important} marker path{fill:#85f5d2!important}""",
- 'contracts': """body{background:#091015!important} .doc{background:#0f1a21!important;border-color:#ffffff45!important;color:#e8eef0!important;column-rule-color:#ffffff25!important}
-  .head{color:#bcc9d1!important;border-color:#ffffff60!important} code,pre{background:#ffffff12!important;color:#e8eef0!important} pre{border-color:#85f5d2!important}
-  td,th{border-color:#ffffff25!important} .cl>span:first-child,h3 b{color:#8a9aa6!important} em{color:#85f5d2!important}""",
+ 'contracts': """body{background:#091015!important;color:#e8eef0!important} .doc{border-color:#ffffff40!important;background:#0f1a21!important}
+  td,th{border-color:#ffffff25!important} b,h3,th{color:#ffffff!important}""",
 }
 here = pathlib.Path(__file__).resolve().parent
 with sync_playwright() as p:
