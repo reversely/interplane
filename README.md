@@ -27,30 +27,39 @@ discovery of previously unrecognized morphological patterns.
 
 <p align="center"><img src="design/assets/agent-run.gif" width="100%" alt="Screen recording of an autonomous run in the Interplane workspace"></p>
 
-## Architecture
+## How it works
 
-### Workflow
+### The loop
 
-<p align="center"><img src="design/assets/workflow.png" width="100%" alt="Workflow: TEM input and uncertainties, SBF-SEM investigation, candidate rule and training trials, held-out evaluation, ledger"></p>
+The agent starts from the existing segmentation of the TEM fields (A) and the places it struggles
+(B). It takes those questions into the registered SBF-SEM planes, where the drawn membrane gives
+measurable evidence, such as the length below which runs are rarely real membrane (C). From that
+evidence it builds a candidate rule and tests it on training regions only (D). The best passing
+rule is frozen and scored once on held-out regions against the unmodified pipeline (E). Every step
+is recorded for the researcher (F).
 
-### Computing
+<p align="center"><img src="design/assets/workflow.png" width="100%" alt="The loop: TEM input and uncertainties, SBF-SEM investigation, candidate rule and training trials, held-out evaluation, ledger"></p>
 
-<p align="center"><img src="design/assets/computing.png" width="100%" alt="Computing: agent, MCP server, harness core, science backends and researcher service"></p>
+### The system
 
-### Contracts and definitions
+Two processes front one harness. `interplane mcp` serves the agent's tools over stdio;
+`interplane serve` serves the researcher's browser and spawns headless Claude Code runs. Both call
+the same harness package, which checks every request, scores through the science modules and
+appends to a per-study SQLite ledger. Source data are fetched from NOMAD and verified before use;
+literature comes from Valency MCP Bond.
 
-<p align="center"><img src="design/assets/contracts.png" width="100%" alt="Roles, budgets, measurement definitions, correction registry and evaluation protocol"></p>
+<p align="center"><img src="design/assets/computing.png" width="100%" alt="Components, processes, data stores and external services"></p>
+
+### The contract
+
+The agent decides what to try; the harness decides how it is judged. Roles, measurement
+definitions, permitted corrections, the trial and held-out rules, budgets and the record are fixed
+in configuration and enforced in code, so a result means the same thing in every run.
+
+<p align="center"><img src="design/assets/contracts.png" width="100%" alt="Parties, definitions, permitted corrections, trials, held-out evaluation, budgets and record"></p>
 
 Figure sources are in [`design/figures/`](design/figures/); render with
 `uvx --with playwright python shot.py workflow computing contracts` from that folder.
-
-The agent decides what to try; the harness decides how it is judged.
-
-- **Closed registry.** Only corrections in [`config/corrections.json`](config/corrections.json) are accepted.
-- **Training first.** `trial` scores on training regions only, in five leave-one-region-out folds.
-- **Frozen, then held-out once.** `submit_rule` hashes the change and scores held-out regions a single time against the unmodified pipeline.
-- **Measurements, not images.** The agent never receives images or expert drawings.
-- **Everything recorded.** Every call, trial and score goes into a hash-chained SQLite ledger per study.
 
 ## Quick start
 
