@@ -1,0 +1,298 @@
+{
+  "source": "NOMAD 1.12, human lung TEM, 2026-12-16 export",
+  "scope": "Active inputs only. Resolve paths relative to the extracted project root. Original arrays are clean inputs. Labels are evaluator or training inputs only.",
+  "shape_yx": [
+    2048,
+    2048
+  ],
+  "sha256_encoding": "Raw dataset bytes as contiguous uint8 row-major arrays. Verify calibration separately.",
+  "exclusion_groups": {
+    "T01": [
+      "T01",
+      "T02",
+      "T03",
+      "T04",
+      "T05",
+      "T06",
+      "T07",
+      "T08",
+      "T09",
+      "T10",
+      "T11",
+      "T12",
+      "T13",
+      "T14",
+      "T15",
+      "T16",
+      "T17",
+      "T18"
+    ],
+    "T24": [
+      "T24",
+      "T25",
+      "T26"
+    ],
+    "T28": [
+      "T28"
+    ],
+    "T32": [
+      "T32",
+      "T33",
+      "T34",
+      "T35",
+      "T36",
+      "T37",
+      "T38",
+      "T39"
+    ],
+    "T40": [
+      "T40",
+      "T41",
+      "T42",
+      "T43",
+      "T44",
+      "T45",
+      "T46"
+    ]
+  },
+  "annotated_targets": [
+    "T05",
+    "T11",
+    "T17",
+    "T26",
+    "T28",
+    "T38",
+    "T39",
+    "T44",
+    "T46"
+  ],
+  "repeat_translations": [
+    {
+      "source": "T11",
+      "target": "T13",
+      "add_row_px": 1044,
+      "add_col_px": -735,
+      "eligible_route_count": 3
+    },
+    {
+      "source": "T17",
+      "target": "T18",
+      "add_row_px": -319,
+      "add_col_px": 1286,
+      "eligible_route_count": 3
+    },
+    {
+      "source": "T26",
+      "target": "T25",
+      "add_row_px": 1075,
+      "add_col_px": -119,
+      "eligible_route_count": 8
+    },
+    {
+      "source": "T44",
+      "target": "T45",
+      "add_row_px": 48,
+      "add_col_px": 1107,
+      "eligible_route_count": 9
+    }
+  ],
+  "fields": {
+    "T05": {
+      "group": "T01",
+      "role": "marked",
+      "image": {
+        "path": "TEM_nxs_files/Os80_IIb_05.nxs",
+        "dataset": "/entry1/measurement/event1/image1/image_2d/real",
+        "sha256_uint8_c_order": "79add3c74679b9c391161ae226c3ad1022a2b4b055a5f0aa92bdb01ca0ba19dd",
+        "axis_i_step_nm": 15.6100340973353,
+        "axis_j_step_nm": 15.6100340973353
+      },
+      "drawing": {
+        "path": "TEM_nxs_files/Os80_IIb_05_Basallamina.nxs",
+        "dataset": "/entry1/measurement/event2/image1/image_2d/real",
+        "sha256_uint8_c_order": "d6db84c5e46900d22a88a8ccda508c5452ea93bf0bc1d2be120d951558e31f59",
+        "painted_pixels": 61658
+      }
+    },
+    "T11": {
+      "group": "T01",
+      "role": "marked",
+      "image": {
+        "path": "TEM_nxs_files/Os80_IIb_11.nxs",
+        "dataset": "/entry1/measurement/event1/image1/image_2d/real",
+        "sha256_uint8_c_order": "3f45278efdd73edf4f12c36eda934e30c54f3b46647ed6ac2c3cba5197a10bd6",
+        "axis_i_step_nm": 5.51034327145317,
+        "axis_j_step_nm": 5.51034327145317
+      },
+      "drawing": {
+        "path": "TEM_nxs_files/Os80_IIb_11_Basallamina.nxs",
+        "dataset": "/entry1/measurement/event2/image1/image_2d/real",
+        "sha256_uint8_c_order": "876e0f745c9411018e5dd787ff561c43dfd2d908eceb58aaa8aef750416b7d5b",
+        "painted_pixels": 63571
+      }
+    },
+    "T13": {
+      "group": "T01",
+      "role": "repeat_only",
+      "image": {
+        "path": "TEM_nxs_files/Os80_IIb_13.nxs",
+        "dataset": "/entry1/measurement/event1/image1/image_2d/real",
+        "sha256_uint8_c_order": "439a5f8d883009f4d56225fb29e0fb94e80bc5eb144e4d4979020650f6f95720",
+        "axis_i_step_nm": 5.51034327145317,
+        "axis_j_step_nm": 5.51034327145317
+      }
+    },
+    "T17": {
+      "group": "T01",
+      "role": "marked",
+      "image": {
+        "path": "TEM_nxs_files/Os80_IIb_17.nxs",
+        "dataset": "/entry1/measurement/event1/image1/image_2d/real",
+        "sha256_uint8_c_order": "cdd886eb2e73bc8c86b4cef11a8f458e862defe108f765b1345f66236b988cb9",
+        "axis_i_step_nm": 3.37704955200024,
+        "axis_j_step_nm": 3.37704955200024
+      },
+      "drawing": {
+        "path": "TEM_nxs_files/Os80_IIb_17_Basallamina.nxs",
+        "dataset": "/entry1/measurement/event2/image1/image_2d/real",
+        "sha256_uint8_c_order": "e322d4bfea2074c2f3ec26489ebf8b90ef174ff4524264c01824a4dca1277946",
+        "painted_pixels": 45318
+      }
+    },
+    "T18": {
+      "group": "T01",
+      "role": "repeat_only",
+      "image": {
+        "path": "TEM_nxs_files/Os80_IIb_18.nxs",
+        "dataset": "/entry1/measurement/event1/image1/image_2d/real",
+        "sha256_uint8_c_order": "ae43db194797f657517d75632e272560a78fdce6f9de8eafd3183bb8abac1afe",
+        "axis_i_step_nm": 3.37704955200024,
+        "axis_j_step_nm": 3.37704955200024
+      }
+    },
+    "T25": {
+      "group": "T24",
+      "role": "repeat_only",
+      "image": {
+        "path": "TEM_nxs_files/Os80_IIb_25.nxs",
+        "dataset": "/entry1/measurement/event1/image1/image_2d/real",
+        "sha256_uint8_c_order": "e9049b53e456f9b463b2b203334fb0072903e0b99cb561ca7ef38705191db977",
+        "axis_i_step_nm": 3.37704955200024,
+        "axis_j_step_nm": 3.37704955200024
+      }
+    },
+    "T26": {
+      "group": "T24",
+      "role": "marked",
+      "image": {
+        "path": "TEM_nxs_files/Os80_IIb_26.nxs",
+        "dataset": "/entry1/measurement/event1/image1/image_2d/real",
+        "sha256_uint8_c_order": "90ca33623347c55e5f9d890bc68de67842954c96cdaee9edbda30868c96a70a2",
+        "axis_i_step_nm": 3.37704955200024,
+        "axis_j_step_nm": 3.37704955200024
+      },
+      "drawing": {
+        "path": "TEM_nxs_files/Os80_IIb_26_Basallamina.nxs",
+        "dataset": "/entry1/measurement/event2/image1/image_2d/real",
+        "sha256_uint8_c_order": "b1ab243d1500b358620731d0ffea93d444ad9ebd9f72347fa55f4add5bb4ebe2",
+        "painted_pixels": 136871
+      }
+    },
+    "T28": {
+      "group": "T28",
+      "role": "marked",
+      "image": {
+        "path": "TEM_nxs_files/Os80_IIb_28.nxs",
+        "dataset": "/entry1/measurement/event1/image1/image_2d/real",
+        "sha256_uint8_c_order": "e9f7ee9e122196677ec9a278b41e32989074b5c878b413ebe74283fa6769a03e",
+        "axis_i_step_nm": 5.51034327145317,
+        "axis_j_step_nm": 5.51034327145317
+      },
+      "drawing": {
+        "path": "TEM_nxs_files/Os80_IIb_28_Basallmina.nxs",
+        "dataset": "/entry1/measurement/event2/image1/image_2d/real",
+        "sha256_uint8_c_order": "5df60ee7c372ec1e71749e52fa68bf21afa9ef6249ed36c4b22b548a6f51c5ac",
+        "painted_pixels": 168338
+      }
+    },
+    "T38": {
+      "group": "T32",
+      "role": "marked",
+      "image": {
+        "path": "TEM_nxs_files/Os80_IIb_38.nxs",
+        "dataset": "/entry1/measurement/event1/image1/image_2d/real",
+        "sha256_uint8_c_order": "f7be7115872e246005d1221416244863b625ee4087bb4d07b9a6e1d30b3cf4f2",
+        "axis_i_step_nm": 5.51034327145317,
+        "axis_j_step_nm": 5.51034327145317
+      },
+      "drawing": {
+        "path": "TEM_nxs_files/Os80_IIb_38_Basallamina.nxs",
+        "dataset": "/entry1/measurement/event2/image1/image_2d/real",
+        "sha256_uint8_c_order": "ecb7b1989bd1ca24277d8d7abd78d736e90f7ba6af1a0fe580af373946064124",
+        "painted_pixels": 36682
+      }
+    },
+    "T39": {
+      "group": "T32",
+      "role": "marked",
+      "image": {
+        "path": "TEM_nxs_files/Os80_IIb_39.nxs",
+        "dataset": "/entry1/measurement/event1/image1/image_2d/real",
+        "sha256_uint8_c_order": "4ebb41024e0935cf43883178af5ce645459a49390ac5a33e524c567c365813f3",
+        "axis_i_step_nm": 5.51034327145317,
+        "axis_j_step_nm": 5.51034327145317
+      },
+      "drawing": {
+        "path": "TEM_nxs_files/Os80_IIb_39_Basallamina.nxs",
+        "dataset": "/entry1/measurement/event2/image1/image_2d/real",
+        "sha256_uint8_c_order": "900312aecac96e03cc2526859612acb32a6e8c508f02bdaabeea4672a0ead573",
+        "painted_pixels": 55943
+      }
+    },
+    "T44": {
+      "group": "T40",
+      "role": "marked",
+      "image": {
+        "path": "TEM_nxs_files/Os80_IIb_44.nxs",
+        "dataset": "/entry1/measurement/event1/image1/image_2d/real",
+        "sha256_uint8_c_order": "f3ad9e2b7c94e63eeadf0cdffe32da32a82d8f9dc106d6b9f9fb0da08cea94f1",
+        "axis_i_step_nm": 3.37704955200024,
+        "axis_j_step_nm": 3.37704955200024
+      },
+      "drawing": {
+        "path": "TEM_nxs_files/Os80_IIb_44_Basallamina.nxs",
+        "dataset": "/entry1/measurement/event2/image1/image_2d/real",
+        "sha256_uint8_c_order": "113c774b21b4b112cf66e93ad84e6747e185ae692a404c46d056164a596b35f2",
+        "painted_pixels": 174224
+      }
+    },
+    "T45": {
+      "group": "T40",
+      "role": "repeat_only",
+      "image": {
+        "path": "TEM_nxs_files/Os80_IIb_45.nxs",
+        "dataset": "/entry1/measurement/event1/image1/image_2d/real",
+        "sha256_uint8_c_order": "584e8e2b3f204cbb04042b64f1c95d0c6d00a375e71ceb1e9fa78902dc40771c",
+        "axis_i_step_nm": 3.37704955200024,
+        "axis_j_step_nm": 3.37704955200024
+      }
+    },
+    "T46": {
+      "group": "T40",
+      "role": "marked",
+      "image": {
+        "path": "TEM_nxs_files/Os80_IIb_46.nxs",
+        "dataset": "/entry1/measurement/event1/image1/image_2d/real",
+        "sha256_uint8_c_order": "a3754c33a4856b2dd58d8abb39e0170b21f467acb46561c3a942ae4d18be3c94",
+        "axis_i_step_nm": 3.37704955200024,
+        "axis_j_step_nm": 3.37704955200024
+      },
+      "drawing": {
+        "path": "TEM_nxs_files/Os80_IIb_46_Basallamina.nxs",
+        "dataset": "/entry1/measurement/event2/image1/image_2d/real",
+        "sha256_uint8_c_order": "5f24daee705e78a0718f5fd4d2f1036adc1843dc72c3b9ff3031663b2dbeac7e",
+        "painted_pixels": 103547
+      }
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "page": "https://nomad.physik.hu-berlin.de/projects/NE1mfyAZTMGXYMzBg_bhCQ/files/README.md",
+  "files": "https://nomad.physik.hu-berlin.de/projects/NE1mfyAZTMGXYMzBg_bhCQ/files",
+  "raw": "https://nomad.physik.hu-berlin.de/backend/api/v1/uploads/NE1mfyAZTMGXYMzBg_bhCQ/raw/",
+  "document": {
+    "path": "challenge.md",
+    "remote": "README.md",
+    "sha256": "4fb336da079973f17d749e1d6740783fa380e0ca84c45357bac6932f1e0755cc"
+  },
+  "figure": {
+    "path": "figure1_lung_basal_lamina.jpg",
+    "remote": "figure1_lung_basal_lamina.jpg",
+    "sha256": "7ca97f4af2a731ac42b6c1defc8446c99bd8d8145d5bab328c53f4c4505724ba"
+  }
+}

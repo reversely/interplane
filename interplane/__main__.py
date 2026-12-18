@@ -1,172 +1,97 @@
-import ipaddress
-import os
-import re
-import threading
-import webbrowser
-from contextlib import contextmanager
-from pathlib import Path
-
-from flask import Flask, Response, abort, jsonify, request, send_from_directory
-from waitress import create_server
-
-from . import operations as ops
-from .ledger import Conflict, Studio, verify, portable
-from . import collection as c, drivers, science, blind
+"""interplane command line: fetch sources, encode tokens, reproduce or refit the TEM heads."""
 import argparse
-PROTOCOL="1"
+import json
+import sys
+import time
+
+from . import benchmark, encoder, sources
 
 
-@contextmanager
-def ownership(root):
-    root.mkdir(parents=True, exist_ok=True)
-    with (root / "controller.lock").open("a+b") as handle:
-        try:
-            if os.name == "nt":
-                import msvcrt
-                handle.seek(0)
-                msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
-            else:
-                import fcntl
-                fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except OSError:
-            raise RuntimeError("Interplane is already running for this storage directory.") from None
-        yield
+def _fetch(args):
+    print('verified encoder', encoder.ensure_weights(), flush=True)
+    fields = list(sources.manifest()['fields']) if args.fields == ['all'] else args.fields
+    for f in fields:
+        sources.tem_field(f, fetch=True)
+        print('verified TEM', f, flush=True)
+    if args.sbf:
+        for name in sources.SBF_FILES:
+            sources.sbf_plane(name, fetch=True)
+            print('verified SBF-SEM', name, flush=True)
 
 
-def create_app(studio):
-    app = Flask(__name__, static_folder=str(c.ROOT/"web"), static_url_path="/web")
-    app.config["MAX_CONTENT_LENGTH"] = 16000000
-
-    @app.before_request
-    def guard():
-        if request.host.split(":")[0] not in ("localhost", "127.0.0.1") or not ipaddress.ip_address(request.remote_addr).is_loopback:
-            abort(403)
-        if request.method == "POST" and (request.headers.get("X-Interplane") != PROTOCOL or
-                request.headers.get("Sec-Fetch-Site", "same-origin") != "same-origin" or
-                request.headers.get("Origin", request.host_url.rstrip("/")) != request.host_url.rstrip("/") or
-                not request.is_json):
-            abort(403)
-
-    @app.after_request
-    def secure(response):
-        response.headers.update({"Cache-Control":"no-store", "X-Content-Type-Options":"nosniff",
-            "Content-Security-Policy":"default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'"})
-        return response
-
-    @app.errorhandler(Conflict)
-    def conflict(error):
-        return jsonify(error=str(error), code="conflict"), 409
-
-    @app.errorhandler(ValueError)
-    def invalid(error):
-        return jsonify(error=str(error), code="invalid_request"), 400
-
-    @app.errorhandler(KeyError)
-    @app.errorhandler(TypeError)
-    def missing(error):
-        return jsonify(error="Check the request fields", code="invalid_request"), 400
-
-    @app.get("/")
-    @app.get("/desk")
-    @app.get("/microscopy")
-    def index():
-        return app.send_static_file("index.html")
-
-    @app.get("/api/catalog")
-    def catalog():
-        return jsonify(faces=c.FACES,tem=c.TEM,traces=c.TRACES,fields=c.FIELDS,drivers=drivers.status(),tools=ops.TOOLS,
-                       methods=ops.METHODS,operator=ops.VERSION,collection=c.COLLECTION)
-
-    @app.post("/api/registration")
-    def registration():
-        args=request.get_json()
-        ops.validate("register_faces",args)
-        return jsonify(science.registration(**args))
-
-    @app.get("/api/tracking")
-    def tracking():
-        from .tracking import independent
-        return jsonify(independent())
-
-    @app.post("/api/replay")
-    def replay():
-        return jsonify(portable(request.get_json()))
-
-    @app.get("/api/controls")
-    def controls():
-        from .controls import report
-        return jsonify(report())
-
-    @app.get("/api/image/<key>")
-    def image(key):
-        return Response(c.png(key),mimetype="image/png")
-
-    @app.get("/api/runs")
-    def runs():
-        return jsonify(studio.list())
-
-    @app.get("/api/runs/<ident>")
-    def detail(ident):
-        response=jsonify(studio.snapshot(ident))
-        if "download" in request.args:
-            response.headers["Content-Disposition"]=f'attachment; filename="interplane-{ident}.json"'
-        return response
-
-    @app.get("/api/runs/<ident>/verify")
-    def check(ident):
-        doc=studio.snapshot(ident)
-        return jsonify(head=verify(doc,True),operations=sum("product" in e for e in doc["events"]))
-
-    @app.post("/api/preview")
-    def preview():
-        d=request.get_json()
-        if type(d) is not dict:raise ValueError("Expected a preview object")
-        if d.get("id"):
-            if type(d.get("revision")) is not int:raise ValueError("Check revision")
-            doc=studio.snapshot(d["id"])
-            p=doc["plan"]
-            n=d.get("event",0)
-            if n:
-                if type(n) is not int or not 0<n<=len(doc["events"]):raise ValueError("Unknown event")
-                e=doc["events"][n-1]
-                p.update(geometry=e["geometry"],edits=e["edits"],
-                         previous=next((a["edits"] for a in reversed(doc["events"][:n]) if a["geometry"]<e["geometry"]),doc["manifest"]["initial_edits"]))
-            elif d["revision"]!=p["revision"]:
-                raise Conflict("Review the latest correction before recutting.")
-        else:
-            p=dict(edits={},previous={},selection=c.selection(d["selection"]))
-        op="compare_fixed_pose" if p["previous"]!=p["edits"] else "acquire_virtual_tem"
-        return jsonify(ops.execute(op,d["pose"],p,[]))
-
-    @app.post("/api/command")
-    def command():
-        if len(request.get_data())>64000:abort(413)
-        return jsonify(studio.command(request.get_json()))
-
-    blind.register(app,studio.path.parent)
-    return app
+def _encode(args):
+    fields = sorted(sources.marked()) if args.fields == ['marked'] else args.fields
+    for f in fields:
+        image, _, _ = sources.tem_field(f)
+        started = time.monotonic()
+        key = encoder.extract(image, progress=lambda i, n: (i % 50 == 0 or i == n) and
+                              print(f'{f}: {i}/{n} tiles, {time.monotonic() - started:.0f}s', flush=True))
+        print(f'{f}: tokens {key}', flush=True)
 
 
-def main():
-    parser=argparse.ArgumentParser()
-    parser.add_argument("--port",type=int,default=8788)
-    parser.add_argument("--root",type=Path,default=c.ROOT/".state")
-    parser.add_argument("--open",action="store_true")
-    args=parser.parse_args()
-    with ownership(args.root):
-        studio=Studio(args.root)
-        studio.recover()
-        server=create_server(create_app(studio),host="127.0.0.1",port=args.port,threads=6)
-        url=f"http://127.0.0.1:{server.effective_port}/"
-        print(url,flush=True)
-        for recut in (True,False):
-            threading.Thread(target=studio.work,args=(recut,),daemon=True).start()
-        if args.open:webbrowser.open(url)
-        try:server.run()
-        finally:
-            studio.stop.set()
-            server.close()
+def _report(table):
+    for f, r in table['fields'].items():
+        print(f"{f}  dice {r['dice']:.4f}  reference {r['reference_dice']:.4f}  diff {r['difference']:+.2e}")
+    s = table['five_region']
+    print(f"five-region dice {s['dice']:.4%} (reference {s['reference_dice']:.4%}); "
+          f"precision {s['precision']:.4%}, recall {s['recall']:.4%}")
+    print(f"max |per-field difference| {table['max_abs_difference']:.2e}")
 
 
-if __name__=="__main__":
-    main()
+def main(argv=None):
+    p = argparse.ArgumentParser(prog='interplane')
+    sub = p.add_subparsers(dest='command', required=True)
+    f = sub.add_parser('fetch', help='download and verify NOMAD source files')
+    f.add_argument('fields', nargs='*', default=['all'])
+    f.add_argument('--sbf', action='store_true', help='also fetch the SBF-SEM planes')
+    e = sub.add_parser('encode', help='extract frozen tokens (blocks 6 and 12, stride 112)')
+    e.add_argument('fields', nargs='*', default=['marked'])
+    r = sub.add_parser('reproduce', help='score the saved heads in models/')
+    r.add_argument('model', choices=sorted(benchmark.MODELS_SPEC))
+    t = sub.add_parser('refit', help='retrain a model from source files and score it')
+    t.add_argument('model', choices=sorted(benchmark.MODELS_SPEC))
+    c = sub.add_parser('case', help='researcher: call any researcher verb, e.g. case answer \'{"consultation":"q-..","choice":"fused"}\'')
+    c.add_argument('verb')
+    c.add_argument('arguments', nargs='?', default='{}', help='JSON object of arguments')
+    sub.add_parser('pending', help='researcher: open consultations and requests')
+    sub.add_parser('mcp', help='serve the model verbs over MCP (stdio)')
+    w = sub.add_parser('serve', help='HTTP service for the researcher interfaces')
+    w.add_argument('--port', type=int, default=8788)
+    o = sub.add_parser('tools', help='print model tool schemas')
+    o.add_argument('--openai', action='store_true')
+    args = p.parse_args(argv)
+    if args.command == 'fetch':
+        _fetch(args)
+    elif args.command == 'encode':
+        _encode(args)
+    elif args.command == 'reproduce':
+        table = benchmark.reproduce(args.model)
+        _report(table)
+        print(json.dumps(table['five_region']))
+    elif args.command == 'case':
+        from .harness import Harness
+        result = Harness('researcher').call(args.verb, **json.loads(args.arguments))
+        if isinstance(result, dict):
+            result.pop('png_base64', None)
+        print(json.dumps(result, indent=1, default=str))
+    elif args.command == 'pending':
+        from .harness import Harness
+        h = Harness('researcher')
+        print(json.dumps(dict(consultations=[q for q in h.ledger.all('consultation') if q['answer'] is None],
+                              requests=[r for r in h.ledger.all('request') if r['decision'] is None]), indent=1))
+    elif args.command == 'mcp':
+        from .harness.mcp_server import serve
+        serve()
+    elif args.command == 'serve':
+        from .service import serve
+        serve(args.port)
+    elif args.command == 'tools':
+        from .harness import tools
+        print(json.dumps(tools.openai_tools() if args.openai else tools.mcp_tools(), indent=1))
+    elif args.command == 'refit':
+        _report(benchmark.refit(args.model))
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

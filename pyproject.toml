@@ -1,20 +1,24 @@
 [project]
 name = "interplane"
-version = "0.1.0"
+version = "0.2.0"
+description = "Agent harness for the TEM -> SBF-SEM -> TEM basement-membrane loop"
 requires-python = ">=3.13,<3.14"
 dependencies = [
-    "flask>=3.1,<4",
-    "waitress>=3,<4",
-    "pillow>=12,<14",
-    "numpy==2.3.1",
-    "scipy==1.15.3",
-    "scikit-image>=0.25,<0.27",
-    "python-dotenv>=1,<2",
-    "h5py==3.14.0",
+  "numpy==2.3.1",
+  "scipy==1.15.3",
+  "scikit-learn==1.6.1",
+  "h5py==3.14.0",
+  "torch==2.9.1",
+  "flask>=3.1,<4",
+  "waitress>=3,<4",
 ]
 
 [dependency-groups]
-dev = ["pytest==8.4.2", "playwright>=1.52,<2"]
+dev = ["pytest==8.4.2"]
+
+[tool.uv]
+package = false
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]

@@ -1,0 +1,11 @@
+{
+  "status": "K and plane budget confirmed by the researcher 2026-12-17; control confirmed (same model, rule off).",
+  "counterparts_k": 3,
+  "planes": ["0025", "0026", "0027", "0028", "0029", "0030", "0031"],
+  "steps_per_case": 21,
+  "interpretation_max_chars": 600,
+  "rule_kinds": ["tracer_prior", "label_rule", "flag"],
+  "control": "same segmentation model on the held-out region's fields with the rule not applied",
+  "segmentation_model": "joint",
+  "triage": {"sites_per_field": 12, "station_spacing_nm": 500, "min_chain_nm": 1000, "profile_half_length_nm": 300}
+}

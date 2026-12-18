@@ -1,0 +1,18 @@
+{
+  "profile": "study",
+  "groups": ["T01", "T24", "T28", "T32", "T40"],
+  "seed": 42,
+  "max_successful_fits": 265,
+  "max_attempts_per_job": 2,
+  "max_wall_seconds": 604800,
+  "max_cpu_hours": 200,
+  "max_accelerator_hours": 50,
+  "max_storage_gb": 500,
+  "max_agent_tokens": 1000000,
+  "max_concurrency": 1,
+  "worker_timeout_seconds": 7200,
+  "heartbeat_seconds": 15,
+  "agent_backend": "builtin",
+  "encoder_checkpoint": null,
+  "encoder_sha256": null
+}

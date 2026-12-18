@@ -1,0 +1,391 @@
+{
+ "note": "Fitted heads extracted 2026-12-17 before old run state was deleted. Group-held-out over the five regions; nine marked TEM fields; overlap-grid prediction.",
+ "we_overlap": {
+  "T01": {
+   "file": "models/we_overlap/T01.npz",
+   "sha256": "4ef33c1242c955737460c217022684b4a6e09a5442abfab464fac5ba3cc58ba7",
+   "train": [
+    "T26",
+    "T28",
+    "T38",
+    "T39",
+    "T44",
+    "T46"
+   ],
+   "test": [
+    "T05",
+    "T11",
+    "T17"
+   ],
+   "threshold": 2.733938217163086,
+   "original_threshold": 2.8186511993408203,
+   "features": {
+    "T05": "5ab9a4cc8018ea2b042cef377d0c955a48413ebbb1978ab2a3825e8ef0d4f017",
+    "T11": "a9d806f2ddc4e8d5456d25550eb4ec890b13a61f245a64f99593ad25606702ad",
+    "T17": "dc565372af9cb9f5f107d2186c2e3d5084f30e7e507e3ce3645d32f6fd89738e",
+    "T26": "e786bb93cc4a2fe8ef39220e919ee8b9d24a7d2d435ffc59d7fcb433a7c6efe2",
+    "T28": "4dd2f845de2eed17c67b1a63e664a2457950acc5096e2dd1d5ccc2a7c04cb14d",
+    "T38": "f16db2897907d953628c82133740b1414c6731bd069b9ab85dd615e2d0cdea95",
+    "T39": "d8ae1cf8903b51e4d9c446459b6911a61a84a5f195ee6db34f4a8d366840eebb",
+    "T44": "fccef6208e75a881ef72f635044c84621c2d60b361ecbaba831a495244f83367",
+    "T46": "4e71ee621cea29ae8ec59b26861aa3be03a918f94c7439860a0dc15ec5f3891b"
+   }
+  },
+  "T24": {
+   "file": "models/we_overlap/T24.npz",
+   "sha256": "de292ca053282e60fa51951da4267020abba4164b27e150b75e1dc5ca0ebf45f",
+   "train": [
+    "T05",
+    "T11",
+    "T17",
+    "T28",
+    "T38",
+    "T39",
+    "T44",
+    "T46"
+   ],
+   "test": [
+    "T26"
+   ],
+   "threshold": 2.9746761322021484,
+   "original_threshold": 2.7727537155151367,
+   "features": {
+    "T05": "5ab9a4cc8018ea2b042cef377d0c955a48413ebbb1978ab2a3825e8ef0d4f017",
+    "T11": "a9d806f2ddc4e8d5456d25550eb4ec890b13a61f245a64f99593ad25606702ad",
+    "T17": "dc565372af9cb9f5f107d2186c2e3d5084f30e7e507e3ce3645d32f6fd89738e",
+    "T26": "e786bb93cc4a2fe8ef39220e919ee8b9d24a7d2d435ffc59d7fcb433a7c6efe2",
+    "T28": "4dd2f845de2eed17c67b1a63e664a2457950acc5096e2dd1d5ccc2a7c04cb14d",
+    "T38": "f16db2897907d953628c82133740b1414c6731bd069b9ab85dd615e2d0cdea95",
+    "T39": "d8ae1cf8903b51e4d9c446459b6911a61a84a5f195ee6db34f4a8d366840eebb",
+    "T44": "fccef6208e75a881ef72f635044c84621c2d60b361ecbaba831a495244f83367",
+    "T46": "4e71ee621cea29ae8ec59b26861aa3be03a918f94c7439860a0dc15ec5f3891b"
+   }
+  },
+  "T28": {
+   "file": "models/we_overlap/T28.npz",
+   "sha256": "655c1e2e43df6f30a1d22ab61be09d4ad6412055a2fb28057ae8d0cff383b96e",
+   "train": [
+    "T05",
+    "T11",
+    "T17",
+    "T26",
+    "T38",
+    "T39",
+    "T44",
+    "T46"
+   ],
+   "test": [
+    "T28"
+   ],
+   "threshold": 2.937814712524414,
+   "original_threshold": 3.0041637420654297,
+   "features": {
+    "T05": "5ab9a4cc8018ea2b042cef377d0c955a48413ebbb1978ab2a3825e8ef0d4f017",
+    "T11": "a9d806f2ddc4e8d5456d25550eb4ec890b13a61f245a64f99593ad25606702ad",
+    "T17": "dc565372af9cb9f5f107d2186c2e3d5084f30e7e507e3ce3645d32f6fd89738e",
+    "T26": "e786bb93cc4a2fe8ef39220e919ee8b9d24a7d2d435ffc59d7fcb433a7c6efe2",
+    "T28": "4dd2f845de2eed17c67b1a63e664a2457950acc5096e2dd1d5ccc2a7c04cb14d",
+    "T38": "f16db2897907d953628c82133740b1414c6731bd069b9ab85dd615e2d0cdea95",
+    "T39": "d8ae1cf8903b51e4d9c446459b6911a61a84a5f195ee6db34f4a8d366840eebb",
+    "T44": "fccef6208e75a881ef72f635044c84621c2d60b361ecbaba831a495244f83367",
+    "T46": "4e71ee621cea29ae8ec59b26861aa3be03a918f94c7439860a0dc15ec5f3891b"
+   }
+  },
+  "T32": {
+   "file": "models/we_overlap/T32.npz",
+   "sha256": "7223b3034dbbd174da8ab81c314f8d16bbbb9f8fa6c301e2d0ab4a4102fa8eed",
+   "train": [
+    "T05",
+    "T11",
+    "T17",
+    "T26",
+    "T28",
+    "T44",
+    "T46"
+   ],
+   "test": [
+    "T38",
+    "T39"
+   ],
+   "threshold": 2.7810935974121094,
+   "original_threshold": 2.8100757598876953,
+   "features": {
+    "T05": "5ab9a4cc8018ea2b042cef377d0c955a48413ebbb1978ab2a3825e8ef0d4f017",
+    "T11": "a9d806f2ddc4e8d5456d25550eb4ec890b13a61f245a64f99593ad25606702ad",
+    "T17": "dc565372af9cb9f5f107d2186c2e3d5084f30e7e507e3ce3645d32f6fd89738e",
+    "T26": "e786bb93cc4a2fe8ef39220e919ee8b9d24a7d2d435ffc59d7fcb433a7c6efe2",
+    "T28": "4dd2f845de2eed17c67b1a63e664a2457950acc5096e2dd1d5ccc2a7c04cb14d",
+    "T38": "f16db2897907d953628c82133740b1414c6731bd069b9ab85dd615e2d0cdea95",
+    "T39": "d8ae1cf8903b51e4d9c446459b6911a61a84a5f195ee6db34f4a8d366840eebb",
+    "T44": "fccef6208e75a881ef72f635044c84621c2d60b361ecbaba831a495244f83367",
+    "T46": "4e71ee621cea29ae8ec59b26861aa3be03a918f94c7439860a0dc15ec5f3891b"
+   }
+  },
+  "T40": {
+   "file": "models/we_overlap/T40.npz",
+   "sha256": "17aa24abff0aa87e28e171416f37b0bf91a4a7b503b3eaa25ff262b7900b0f48",
+   "train": [
+    "T05",
+    "T11",
+    "T17",
+    "T26",
+    "T28",
+    "T38",
+    "T39"
+   ],
+   "test": [
+    "T44",
+    "T46"
+   ],
+   "threshold": 2.7135963439941406,
+   "original_threshold": 2.887362480163574,
+   "features": {
+    "T05": "5ab9a4cc8018ea2b042cef377d0c955a48413ebbb1978ab2a3825e8ef0d4f017",
+    "T11": "a9d806f2ddc4e8d5456d25550eb4ec890b13a61f245a64f99593ad25606702ad",
+    "T17": "dc565372af9cb9f5f107d2186c2e3d5084f30e7e507e3ce3645d32f6fd89738e",
+    "T26": "e786bb93cc4a2fe8ef39220e919ee8b9d24a7d2d435ffc59d7fcb433a7c6efe2",
+    "T28": "4dd2f845de2eed17c67b1a63e664a2457950acc5096e2dd1d5ccc2a7c04cb14d",
+    "T38": "f16db2897907d953628c82133740b1414c6731bd069b9ab85dd615e2d0cdea95",
+    "T39": "d8ae1cf8903b51e4d9c446459b6911a61a84a5f195ee6db34f4a8d366840eebb",
+    "T44": "fccef6208e75a881ef72f635044c84621c2d60b361ecbaba831a495244f83367",
+    "T46": "4e71ee621cea29ae8ec59b26861aa3be03a918f94c7439860a0dc15ec5f3891b"
+   }
+  }
+ },
+ "joint": {
+  "T01": {
+   "file": "models/joint/T01.npz",
+   "sha256": "42fdf0faf62756cfc14106fb96b11b35b3fb8091a010d480694acc1c3105eb0a",
+   "train": [
+    "T26",
+    "T28",
+    "T38",
+    "T39",
+    "T44",
+    "T46"
+   ],
+   "test": [
+    "T05",
+    "T11",
+    "T17"
+   ],
+   "activation": "tanh",
+   "seed": 0,
+   "iterations": 576,
+   "thresholds": {
+    "original": 2.871304988861084,
+    "overlap": 2.8050448894500732
+   }
+  },
+  "T24": {
+   "file": "models/joint/T24.npz",
+   "sha256": "bbc1d05bb28fa2411f447e9a09db3e8bb124d450ee31c170e637ad242c4db518",
+   "train": [
+    "T05",
+    "T11",
+    "T17",
+    "T28",
+    "T38",
+    "T39",
+    "T44",
+    "T46"
+   ],
+   "test": [
+    "T26"
+   ],
+   "activation": "tanh",
+   "seed": 0,
+   "iterations": 768,
+   "thresholds": {
+    "original": 2.948800563812256,
+    "overlap": 2.9118423461914062
+   }
+  },
+  "T28": {
+   "file": "models/joint/T28.npz",
+   "sha256": "84fa1378559bcb29bd1d27003191d00e52424ae1c5799a0bd8cc6e8ae93c1295",
+   "train": [
+    "T05",
+    "T11",
+    "T17",
+    "T26",
+    "T38",
+    "T39",
+    "T44",
+    "T46"
+   ],
+   "test": [
+    "T28"
+   ],
+   "activation": "tanh",
+   "seed": 0,
+   "iterations": 768,
+   "thresholds": {
+    "original": 2.997223377227783,
+    "overlap": 3.010625123977661
+   }
+  },
+  "T32": {
+   "file": "models/joint/T32.npz",
+   "sha256": "0e910dd2cc0225579664bbc984f413b50dee7c7b5c027dc87ca77512481aba64",
+   "train": [
+    "T05",
+    "T11",
+    "T17",
+    "T26",
+    "T28",
+    "T44",
+    "T46"
+   ],
+   "test": [
+    "T38",
+    "T39"
+   ],
+   "activation": "tanh",
+   "seed": 0,
+   "iterations": 672,
+   "thresholds": {
+    "original": 2.6687819957733154,
+    "overlap": 2.692361354827881
+   }
+  },
+  "T40": {
+   "file": "models/joint/T40.npz",
+   "sha256": "b8c4ce5c94d5d582ab8ffe2d46f7e179e569fbf46fe13e49355fb21018b0097c",
+   "train": [
+    "T05",
+    "T11",
+    "T17",
+    "T26",
+    "T28",
+    "T38",
+    "T39"
+   ],
+   "test": [
+    "T44",
+    "T46"
+   ],
+   "activation": "tanh",
+   "seed": 0,
+   "iterations": 672,
+   "thresholds": {
+    "original": 3.0309700965881348,
+    "overlap": 3.0096919536590576
+   }
+  }
+ },
+ "reference_scores": {
+  "T05": {
+   "overlap-archive": {
+    "dice": 0.19103541833255758,
+    "precision": 0.12656226114733618,
+    "recall": 0.3894060786921405
+   },
+   "overlap-centerline-course-depth-examples-head": {
+    "dice": 0.2935428224646511,
+    "precision": 0.2080778793195721,
+    "recall": 0.498151091504752
+   }
+  },
+  "T11": {
+   "overlap-archive": {
+    "dice": 0.4827445159933152,
+    "precision": 0.3840261056311185,
+    "recall": 0.6497774142297589
+   },
+   "overlap-centerline-course-depth-examples-head": {
+    "dice": 0.46009793294209994,
+    "precision": 0.3808988416351202,
+    "recall": 0.5808780733353258
+   }
+  },
+  "T17": {
+   "overlap-archive": {
+    "dice": 0.2655200691504688,
+    "precision": 0.26669634906500445,
+    "recall": 0.26435411977580653
+   },
+   "overlap-centerline-course-depth-examples-head": {
+    "dice": 0.43053418916768343,
+    "precision": 0.32786620344186795,
+    "recall": 0.6268149521161569
+   }
+  },
+  "T26": {
+   "overlap-archive": {
+    "dice": 0.5792139936392549,
+    "precision": 0.6011127788823488,
+    "recall": 0.5588546879908819
+   },
+   "overlap-centerline-course-depth-examples-head": {
+    "dice": 0.6407166348520044,
+    "precision": 0.6739265411442165,
+    "recall": 0.6106260639580334
+   }
+  },
+  "T28": {
+   "overlap-archive": {
+    "dice": 0.4965602279647828,
+    "precision": 0.6762091985092353,
+    "recall": 0.39232971759198754
+   },
+   "overlap-centerline-course-depth-examples-head": {
+    "dice": 0.5902819993849366,
+    "precision": 0.7415010601214648,
+    "recall": 0.4902933384024997
+   }
+  },
+  "T38": {
+   "overlap-archive": {
+    "dice": 0.3064508400180175,
+    "precision": 0.18590265342666448,
+    "recall": 0.8717081947549207
+   },
+   "overlap-centerline-course-depth-examples-head": {
+    "dice": 0.35622947012176914,
+    "precision": 0.23542052222115023,
+    "recall": 0.7317212801919197
+   }
+  },
+  "T39": {
+   "overlap-archive": {
+    "dice": 0.35934642264507455,
+    "precision": 0.2717372388462983,
+    "recall": 0.5303255098939993
+   },
+   "overlap-centerline-course-depth-examples-head": {
+    "dice": 0.4132200664722892,
+    "precision": 0.31098128098389966,
+    "recall": 0.6156087446150547
+   }
+  },
+  "T44": {
+   "overlap-archive": {
+    "dice": 0.4749122340797516,
+    "precision": 0.4632027545413372,
+    "recall": 0.487229084397098
+   },
+   "overlap-centerline-course-depth-examples-head": {
+    "dice": 0.5849558802256618,
+    "precision": 0.790607648392899,
+    "recall": 0.46420699788777664
+   }
+  },
+  "T46": {
+   "overlap-archive": {
+    "dice": 0.44010589354100804,
+    "precision": 0.47047962368664,
+    "recall": 0.4134161298733908
+   },
+   "overlap-centerline-course-depth-examples-head": {
+    "dice": 0.27483152651626136,
+    "precision": 0.6816078326385436,
+    "recall": 0.1721150781770597
+   }
+  }
+ },
+ "five_region_dice": {
+  "overlap-archive": 0.43585638358094875,
+  "overlap-centerline-course-depth-examples-head": 0.48806841748594854
+ }
+}

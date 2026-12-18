@@ -1,0 +1,57 @@
+{
+  "status": "proposed 2026-12-17; awaiting researcher confirmation. Terms are bound to canonical sources; membership is decided by the harness from measured quantities, never by eye. Numeric thresholds marked calibrated=false are placeholders until calibrated on the data.",
+  "references": {
+    "vaccaro1981": "Vaccaro CA, Brody JS. Structural features of alveolar wall basement membrane in the adult rat lung. J Cell Biol. 1981;91(2):427-437. doi:10.1083/jcb.91.2.427",
+    "martinez1983": "Martinez-Hernandez A, Amenta PS. The basement membrane in pathology. Lab Invest. 1983;48(6):656-677.",
+    "vracko1974": "Vracko R. Basal lamina scaffold - anatomy and significance for maintenance of orderly tissue structure. Am J Pathol. 1974;77(2):314-346."
+  },
+  "measurements": {
+    "cnr": "Dip contrast divided by the profile's median absolute deviation (noise floor).",
+    "dark_minima": "Number of electron-dense minima across the membrane deeper than 2 MAD below the profile median.",
+    "lamina_separation_nm": "Distance between the two deepest dark minima (null if fewer than two).",
+    "dip_fwhm_nm": "Full width at half depth of the deepest dark minimum.",
+    "gap_nm": "Along-course length of a break between two segmented membrane ends that face each other (pending: course measurement)."
+  },
+  "thresholds": {
+    "min_cnr": {"value": 3.0, "calibrated": false},
+    "min_separation_nm": {"value": 40.0, "calibrated": false, "note": "also at least 3 pixels at the field's pitch"},
+    "multilamina_window_nm": {"value": 300.0, "calibrated": false},
+    "thickened_z": {"value": 2.0, "calibrated": false, "note": "dip_fwhm_nm above median + z * MAD of fused sites at the same pitch"},
+    "max_gap_nm": {"value": 1000.0, "calibrated": false}
+  },
+  "classes": {
+    "fused": {"definition": "One basement membrane shared by alveolar epithelium and capillary endothelium (thin side).",
+              "criterion": "cnr >= min_cnr and dark_minima == 1", "source": "vaccaro1981"},
+    "separate": {"definition": "Alveolar and capillary basement membranes apart, interstitium between (thick side).",
+                 "criterion": "cnr >= min_cnr and dark_minima == 2 and lamina_separation_nm >= max(min_separation_nm, 3 * pitch_nm)",
+                 "source": "vaccaro1981"},
+    "multilaminated": {"definition": "Reduplicated basement membrane: three or more parallel laminae.",
+                       "criterion": "cnr >= min_cnr and dark_minima >= 3 within multilamina_window_nm",
+                       "source": "martinez1983; vracko1974"},
+    "thickened": {"definition": "Lamina densa thicker than the local norm for its compartment.",
+                  "criterion": "fused criterion and dip_fwhm_nm above the fused population norm at this pitch (needs population calibration)",
+                  "source": "martinez1983"},
+    "discontinuous": {"definition": "A gap in the membrane course, e.g. beneath type II cells.",
+                      "criterion": "0 < gap_nm <= max_gap_nm (needs the pending course measurement)", "source": "vaccaro1981"},
+    "indeterminate": {"definition": "Measurements are below the noise floor; no class is assigned.",
+                      "criterion": "cnr < min_cnr", "source": null},
+    "unclassified": {"definition": "Above the noise floor but matches no criterion; goes to the discovery channel.",
+                     "criterion": "otherwise", "source": null}
+  },
+  "outcomes": {
+    "persists": "Derived class unchanged at the next plane.",
+    "splits": "fused -> separate.",
+    "merges": "separate -> fused.",
+    "interrupts": "becomes discontinuous.",
+    "thickens": "becomes thickened or multilaminated.",
+    "leaves_plane": "Becomes indeterminate (obliquity or contrast loss); not a morphological change."
+  },
+  "imaging_flags": {
+    "low_contrast": "cnr between min_cnr and 2 * min_cnr."
+  },
+  "rules": {
+    "tracer_prior": "Numeric parameters for the tracer, e.g. {\"bridge_max_nm\": 400} or {\"expect_split_within_nm\": 200}.",
+    "label_rule": "A measurable condition and a label change, e.g. {\"when\": {\"class\": \"separate\"}, \"label\": \"both_laminae\"}.",
+    "flag": "Flag sites for review without changing the segmentation; scored on precision of the flags."
+  }
+}

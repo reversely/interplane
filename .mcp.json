@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "interplane": {
+      "command": "uv",
+      "args": ["run", "--locked", "python", "-m", "interplane", "mcp"],
+      "env": {"PYTHONUTF8": "1"}
+    }
+  }
+}
