@@ -1,0 +1,30 @@
+*{box-sizing:border-box;margin:0}
+body{background:#fff;color:#111;font:15px/1.35 Helvetica,Arial,sans-serif;padding:28px 32px;width:1600px}
+h1{font-size:30px;font-weight:600;margin-bottom:14px}
+.grid{display:grid;gap:18px 34px;position:relative}
+.p{border:1.5px solid #333;border-radius:22px;padding:16px 18px;position:relative}
+.p h2{font-size:18px;font-weight:500;text-align:center;margin:-6px 0 10px}
+.lab{position:absolute;top:-30px;left:0;right:0;text-align:center;font-size:19px}
+.y{background:#fbf1c9}.v{background:#e3dcf2}.b{background:#d7e8f5}.g{background:#dff0d8}.r{background:#f6dcdc}.w{background:#f4f4f4}
+.box{background:#f8d7d9;border:1px solid #333;padding:6px 10px;text-align:center;margin:6px auto}
+.wbox{background:#fff;border:1px solid #333;padding:6px 10px;margin:6px 0}
+code{font:13px Consolas,Menlo,monospace}
+.arrow{position:absolute;height:0;border-top:2.5px solid #111}
+.arrow:after{content:"";position:absolute;right:-2px;top:-8px;border:7px solid transparent;border-left:12px solid #111}
+.varrow{position:absolute;width:0;border-left:2.5px solid #111}
+.varrow:after{content:"";position:absolute;bottom:-2px;left:-8px;border:7px solid transparent;border-top:12px solid #111}
+.math{font-family:"Times New Roman",serif;font-size:20px;text-align:center;margin:6px 0}
+.frac{display:inline-block;vertical-align:middle;text-align:center}
+.frac span{display:block;padding:0 4px}.frac span+span{border-top:1.5px solid #111}
+small{font-size:13px;color:#333}
+ul{padding-left:18px}li{margin:2px 0}
+img{display:block;border:1px solid #333}
+u{text-underline-offset:3px}
+.ar{display:flex;align-items:center;justify-content:center}
+.ar:before{content:"";width:100%;border-top:2.5px solid #111}
+.ar:after{content:"";border:7px solid transparent;border-left:12px solid #111;margin-left:-2px}
+.ard{display:flex;flex-direction:column;align-items:center;justify-content:center;height:34px}
+.ard:before{content:"";flex:1;border-left:2.5px solid #111}
+.ard:after{content:"";border:7px solid transparent;border-top:12px solid #111;margin-top:-2px}
+.p h2+.wbox,.p h2+.box{margin-top:4px}
+.p .wbox+h2,.p .box+h2{margin-top:12px}

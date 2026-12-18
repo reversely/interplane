@@ -1,0 +1,85 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="style.css">
+<style>
+.grid{grid-template-columns:350px 44px 330px 44px 400px 44px 330px;grid-template-rows:auto auto;gap:44px 0;margin-top:38px}
+.ch{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ch figure{margin:0}.ch img{width:100%}.ch figcaption{font-size:13px;text-align:center}
+.stack{position:relative;height:282px;margin:6px 0 4px}
+.stack img{position:absolute;width:210px}
+.bars{display:flex;flex-direction:column;gap:1px;margin:6px 0}
+.bars i{display:block;height:4px;min-width:2px;background:#5a9e8c}.bars i.s{background:#e0a030}
+table{border-collapse:collapse;width:100%;font-size:14px;background:#fff}
+td,th{border:1px solid #333;padding:4px 6px;text-align:right}th{font-weight:600;background:#f0f0f0}
+td:first-child,th:first-child{text-align:left}
+.key{display:flex;gap:12px;justify-content:center;font-size:13px;margin-top:6px}
+.key span:before{content:"";display:inline-block;width:12px;height:12px;margin-right:4px;vertical-align:-1px;background:var(--c)}
+.chain{display:flex;flex-direction:column;gap:0;align-items:stretch}
+.chain .wbox{margin:0;font-size:13px;display:flex;justify-content:space-between}
+.chain .ard{height:16px}
+</style>
+<h1>Workflow</h1>
+<div class="grid">
+ <div class="p y" style="grid-column:1;grid-row:1"><div class="lab">(A) Input TEM field</div>
+  <img src="img/field.png" style="width:100%">
+  <p style="text-align:center;margin-top:6px"><small>TEM T11 with the expert drawing (green).<br>46 fields, 2048 × 2048, 9 with expert drawings.</small></p></div>
+ <div class="p y" style="grid-column:1;grid-row:2"><div class="lab">(B) Segmentation uncertainties</div>
+  <div class="ch">
+   <figure><img src="img/bend.png"><figcaption>Curvature</figcaption></figure>
+   <figure><img src="img/contrast.png"><figcaption>Weak contrast</figcaption></figure>
+   <figure><img src="img/adjacent.png"><figcaption>Adjacent boundaries</figcaption></figure>
+   <figure><img src="img/gap.png"><figcaption>Apparent gap</figcaption></figure>
+  </div>
+  <div class="key"><span style="--c:#14c896">Both</span><span style="--c:#f0aa28">Drawing only</span><span style="--c:#e150b4">Model only</span></div></div>
+
+ <div class="ar" style="grid-column:2;grid-row:1/3"></div>
+ <div class="p v" style="grid-column:3;grid-row:1/3"><div class="lab">(C) Investigation in SBF-SEM</div>
+  <h2><u>Seven registered planes</u></h2>
+  <div class="stack">
+   <img src="img/25.png" style="left:96px;top:0"><img src="img/26.png" style="left:80px;top:12px"><img src="img/27.png" style="left:64px;top:24px">
+   <img src="img/28.png" style="left:48px;top:36px"><img src="img/29.png" style="left:32px;top:48px"><img src="img/30.png" style="left:16px;top:60px">
+   <img src="img/31.png" style="left:0;top:72px">
+  </div>
+  <p style="text-align:center"><small>Planes 0025 to 0031, 7 nm per pixel; 0031 drawn</small></p>
+  <h2 style="margin-top:12px"><u>Run lengths of the drawn membrane</u></h2>
+  <div class="bars"><i class="" style="width:100.00%" title="16387 nm"></i><i class="" style="width:93.25%" title="15281 nm"></i><i class="" style="width:65.23%" title="10689 nm"></i><i class="" style="width:61.90%" title="10143 nm"></i><i class="" style="width:52.80%" title="8652 nm"></i><i class="" style="width:49.00%" title="8029 nm"></i><i class="" style="width:34.99%" title="5733 nm"></i><i class="" style="width:27.98%" title="4585 nm"></i><i class="" style="width:26.23%" title="4298 nm"></i><i class="" style="width:14.10%" title="2310 nm"></i><i class="" style="width:11.88%" title="1946 nm"></i><i class="" style="width:10.72%" title="1757 nm"></i><i class="" style="width:8.63%" title="1414 nm"></i><i class="" style="width:7.30%" title="1197 nm"></i><i class="" style="width:6.62%" title="1085 nm"></i><i class="" style="width:5.77%" title="945 nm"></i><i class="" style="width:4.14%" title="679 nm"></i><i class="" style="width:3.93%" title="644 nm"></i><i class="" style="width:3.42%" title="560 nm"></i><i class="" style="width:2.90%" title="476 nm"></i><i class="s" style="width:2.26%" title="371 nm"></i><i class="s" style="width:2.22%" title="364 nm"></i><i class="s" style="width:2.05%" title="336 nm"></i><i class="s" style="width:1.79%" title="294 nm"></i><i class="s" style="width:1.24%" title="203 nm"></i></div>
+  <p style="text-align:center"><small>Plane 0031: 98.4 µm in 25 runs, longest first; orange below the floor</small></p>
+  <div class="box" style="margin-top:10px">Fragment floor <b>L = 476 nm</b><br><small>runs shorter than L hold ≤ 2% of the course (1.6%)</small></div>
+ </div>
+
+ <div class="ar" style="grid-column:4;grid-row:1/3"></div>
+ <div class="p b" style="grid-column:5;grid-row:1/3"><div class="lab">(D) Candidate rule and training trials</div>
+  <h2><u>Corrections from the registry</u></h2>
+  <div class="box">Hysteresis: add pixels within <i>e</i> logits<br>of threshold that touch a confident detection</div>
+  <div class="box">Minimum size: remove pieces shorter than <i>L</i></div>
+  <div class="box">Retrain: add plane 0031 to training rows</div>
+  <h2 style="margin-top:14px"><u>Scored on training folds</u></h2>
+  <div class="math">ΔDice<sub>k</sub> = Dice<sub>rule</sub> − Dice<sub>control</sub>, &nbsp;k = 1…5</div>
+  <table>
+   <tr><th>Trial</th><th>Mean</th><th>Worst</th><th>Verdict</th></tr>
+   <tr><td>L = 476 nm</td><td>+1.15</td><td>+0.34</td><td>Passes</td></tr>
+   <tr><td>e = 1, L = 476 nm</td><td>+1.29</td><td>+0.86</td><td>Passes</td></tr>
+   <tr><td><b>e = 0.5, L = 476 nm</b></td><td><b>+2.10</b></td><td><b>+1.74</b></td><td><b>Submitted</b></td></tr>
+   <tr><td>Retrain with 0031</td><td>−0.16</td><td>−0.41</td><td>Fails</td></tr>
+  </table>
+  <p style="text-align:center;margin-top:6px"><small>Dice change in points. Passes if the worst fold improves.</small></p>
+ </div>
+
+ <div class="ar" style="grid-column:6;grid-row:1"></div>
+ <div class="p g" style="grid-column:7;grid-row:1"><div class="lab">(E) Held-out evaluation</div>
+  <div class="box">Freeze: SHA-256 <code>367308cac8ae</code></div>
+  <div class="math">Dice = <span class="frac"><span>2 |P ∩ D|</span><span>|P| + |D|</span></span></div>
+  <table>
+   <tr><th></th><th>Control</th><th>Rule</th></tr>
+   <tr><td>Dice</td><td>48.8%</td><td><b>49.4%</b></td></tr>
+   <tr><td>Interruption error</td><td>16.7</td><td><b>1.6</b></td></tr>
+   <tr><td>Regions improved</td><td></td><td>4 of 5</td></tr>
+  </table>
+  <p style="text-align:center;margin-top:6px"><small>5 regions, 9 fields, scored once.<br>Interruption error per 10 µm vs drawing.</small></p></div>
+ <div class="p r" style="grid-column:7;grid-row:2"><div class="lab">(F) Ledger and researcher</div>
+  <div class="chain">
+   <div class="wbox"><span>evidence</span><small>floor 476 nm</small></div><div class="ard"></div>
+   <div class="wbox"><span>trial 1–4</span><small>training folds</small></div><div class="ard"></div>
+   <div class="wbox"><span>freeze</span><small>367308cac8ae</small></div><div class="ard"></div>
+   <div class="wbox"><span>evaluated</span><small>+0.55 points</small></div>
+  </div>
+  <p style="text-align:center;margin-top:8px"><small>Each event hashes the previous one.<br>Researchers inspect, annotate and replay.</small></p></div>
+</div>

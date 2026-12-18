@@ -1,0 +1,64 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="style.css">
+<style>
+.grid{grid-template-columns:400px 44px 560px 44px 470px;grid-template-rows:auto auto;gap:44px 0;margin-top:38px}
+table{border-collapse:collapse;width:100%;font-size:14px;background:#fff}
+td,th{border:1px solid #333;padding:5px 7px;text-align:left;vertical-align:top}th{font-weight:600;background:#f0f0f0}
+dl{margin:0}dt{font-weight:600;margin-top:10px}dd{margin:2px 0 0;font-size:14px}
+.math{font-size:19px}
+</style>
+<h1>Contracts and definitions</h1>
+<div class="grid">
+ <div class="p y" style="grid-column:1;grid-row:1/3"><div class="lab">(A) Roles</div>
+  <h2><u>Agent</u></h2>
+  <div class="wbox"><small>Chooses what to examine and which correction to try, with a reason for every call. Receives measurements and ids, never images or drawings.</small></div>
+  <h2><u>Harness</u></h2>
+  <div class="wbox"><small>Measures, issues measurement ids, enforces order and budgets, scores every trial, freezes and evaluates, records every event.</small></div>
+  <h2><u>Researcher</u></h2>
+  <div class="wbox"><small>Answers consultations, approves budgets beyond the defaults, contributes drawings, inspects and replays any decision.</small></div>
+  <h2 style="margin-top:14px"><u>Budgets per study</u></h2>
+  <table>
+   <tr><td>Trials</td><td>48</td></tr>
+   <tr><td>Held-out submissions</td><td>2</td></tr>
+   <tr><td>SBF-SEM follows</td><td>24</td></tr>
+   <tr><td>Literature searches</td><td>3</td></tr>
+   <tr><td>Discoveries</td><td>5</td></tr>
+  </table>
+  <p style="text-align:center;margin-top:6px"><small><code>config/harness.json</code></small></p>
+ </div>
+ <div class="ar" style="grid-column:2;grid-row:1/3"></div>
+ <div class="p v" style="grid-column:3;grid-row:1/3"><div class="lab">(B) Definitions</div>
+  <dl>
+   <dt>Course</dt><dd>Length of the segmented centre line (thinned mask; diagonal steps count √2).</dd>
+   <dt>Interruption</dt><dd>Two centre-line ends on different pieces that are each other's nearest end and lie within 1000 nm.</dd>
+   <dt>Interruptions per 10 µm</dt><dd class="math"><i>i</i> = 10<sup>4</sup> · interruptions / course (nm)</dd>
+   <dt>Continuity</dt><dd class="math">course / (course + interrupted length)</dd>
+   <dt>Thickness</dt><dd>Full width at half depth of the electron-dense dip across the membrane, measured from the image; stations with contrast-to-noise below 3 are counted, not measured.</dd>
+   <dt>Dice</dt><dd class="math">2 |P ∩ D| / (|P| + |D|), &nbsp;P = prediction, D = expert drawing</dd>
+   <dt>Interruption error</dt><dd class="math">mean over regions of | <i>i</i><sub>segmentation</sub> − <i>i</i><sub>drawing</sub> |</dd>
+   <dt>Fragment floor</dt><dd>Longest drawn run length <i>L</i> in SBF-SEM plane 0031 such that runs shorter than <i>L</i> hold at most 2% of the course. Here <i>L</i> = 476 nm (1.6%).</dd>
+  </dl>
+ </div>
+ <div class="ar" style="grid-column:4;grid-row:1/3"></div>
+ <div class="p b" style="grid-column:5;grid-row:1"><div class="lab">(C) Correction registry</div>
+  <table>
+   <tr><th>Correction</th><th>Parameter</th><th>Range</th></tr>
+   <tr><td>Hysteresis</td><td><code>extend_logit</code></td><td>0 to 5</td></tr>
+   <tr><td>Minimum size</td><td><code>min_fragment_nm</code></td><td>0 to 20000</td></tr>
+   <tr><td>Retrain with SBF-SEM</td><td><code>sbf_planes</code></td><td>[ ] or [0031]</td></tr>
+  </table>
+  <p style="text-align:center;margin-top:6px"><small>Any other kind or parameter is refused. <code>config/corrections.json</code></small></p>
+ </div>
+ <div class="p g" style="grid-column:5;grid-row:2"><div class="lab">(D) Evaluation protocol</div>
+  <table>
+   <tr><th>Region</th><th>Held-out fields</th></tr>
+   <tr><td>T01</td><td>T05, T11, T17</td></tr>
+   <tr><td>T24</td><td>T26</td></tr>
+   <tr><td>T28</td><td>T28</td></tr>
+   <tr><td>T32</td><td>T38, T39</td></tr>
+   <tr><td>T40</td><td>T44, T46</td></tr>
+  </table>
+  <div class="box" style="margin-top:10px">Trial: training fields of 5 leave-one-region-out folds.<br>Passes if the worst fold's ΔDice &gt; 0.</div>
+  <div class="box">Submit: SHA-256 of rule and parameters, then each fold's<br>left-out region scored once per digest.</div>
+  <div class="box">Control: same model, same fields, rule not applied.</div>
+ </div>
+</div>

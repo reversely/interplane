@@ -29,7 +29,20 @@ discovery of previously unrecognized morphological patterns.
 
 ## Architecture
 
-<p align="center"><img src="design/assets/architecture.svg" width="100%" alt="Interplane architecture"></p>
+### Workflow
+
+<p align="center"><img src="design/assets/workflow.png" width="100%" alt="Workflow: TEM input and uncertainties, SBF-SEM investigation, candidate rule and training trials, held-out evaluation, ledger"></p>
+
+### Computing
+
+<p align="center"><img src="design/assets/computing.png" width="100%" alt="Computing: agent, MCP server, harness core, science backends and researcher service"></p>
+
+### Contracts and definitions
+
+<p align="center"><img src="design/assets/contracts.png" width="100%" alt="Roles, budgets, measurement definitions, correction registry and evaluation protocol"></p>
+
+Figure sources are in [`design/figures/`](design/figures/); render with
+`uvx --with playwright python shot.py workflow computing contracts` from that folder.
 
 The agent decides what to try; the harness decides how it is judged.
 
