@@ -101,7 +101,8 @@ function showImagePreviews() {
   summary.hidden = false
   if (!r) return
   const tile = layer => `/api/${key}/tile/${field}/${layer}/${r.levels}/0/0`
-  const overlay = trial => `/api/harness/overlay/${key}/${field}` + (trial ? '?trial=' + trial : '')
+  // Previews are about 300 px wide for a 2048 px field, so outlines are thickened for display (stroke).
+  const overlay = trial => `/api/harness/overlay/${key}/${field}?stroke=3` + (trial ? '&trial=' + trial : '')
   const panels = [
     ['Original image', 'Field ' + field + ' · ' + r.pitch[0].toFixed(3) + ' nm/px', [tile('array')]],
     ['Joint · control', e?.fields[field] ? 'Dice ' + percent(e.fields[field].control_dice) : 'Rule off', [tile('array'), overlay()]],
@@ -172,8 +173,14 @@ async function init() {
   for (const r of snap.manifest.records) records[r.name] = r
   const tem = snap.manifest.records.filter(r => r.kind === 'TEM' && r.drawing)
   $('imageField').replaceChildren(...tem.map(r => new Option(r.name, r.name)))
-  $('imageField').value = 'T17'
   $('imageField').onchange = showImagePreviews
   await Promise.all([renderContract(), refresh()])
+  // Open on the held-out field the latest rule changed most, in either direction.
+  const e = data.evaluations.at(-1)
+  if (e) {
+    $('imageField').value = Object.entries(e.fields).sort(([, a], [, b]) =>
+      Math.abs(b.rule_dice - b.control_dice) - Math.abs(a.rule_dice - a.control_dice))[0][0]
+    showImagePreviews()
+  }
 }
 init().catch(e => { $('alert').hidden = false; $('alert').textContent = e.message })

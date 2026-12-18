@@ -1,43 +1,59 @@
-/* Harness study panel and layer hints; reuses the workspace palette. */
-#objects .hint { color: #9fb0bd; font-size: 12px; }
-#content table { border-collapse: collapse; width: 100%; margin: 6px 0 12px; font-size: 13px; }
-#content th, #content td { text-align: left; padding: 4px 8px; border-bottom: 1px solid #ffffff1a; vertical-align: top; }
-#content th { color: #9fb0bd; font-weight: 500; }
-#content b.best { color: #76e5c6; }
-#content form.trial { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 8px; align-items: end; }
-#content form.trial label:nth-of-type(3) { grid-column: 1 / 4; }
-#content h3 { margin-top: 18px; }
-#panel { max-width: min(980px, 96vw); }
-#studyView { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, .8fr); gap: 16px; padding: 12px 24px 24px; }
-#studyView .col { background: #0f1519; border: 1px solid #ffffff14; border-radius: 10px; padding: 14px; min-height: 70vh; overflow: auto; max-height: calc(100vh - 140px); }
-#studyView h2 { font-size: 15px; margin: 4px 0 8px; }
-#studyView .note { color: #9fb0bd; font-size: 12px; }
-#studyView .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 8px 0; }
-#studyView .row input { width: 56px; }
-#studyView .transcript { display: grid; gap: 6px; }
-#studyView .say { margin: 6px 0 2px; line-height: 1.45; }
-#studyView details.call { border-left: 3px solid #b5acff; background: #151d23; border-radius: 6px; padding: 6px 8px; }
-#studyView details.call.ok { border-left-color: #76e5c6; }
-#studyView details.call.error { border-left-color: #ff759b; }
-#studyView details.call summary { display: flex; gap: 8px; flex-wrap: wrap; align-items: baseline; cursor: pointer; }
-#studyView details.call code { color: #ffc481; font-weight: 600; }
-#studyView .role { color: #8aa0b0; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
-#studyView .brief { color: #c9d6df; font-size: 12px; }
-#studyView .outcome { flex-basis: 100%; color: #76e5c6; font-size: 13px; }
-#studyView details.error .outcome { color: #ff9db6; }
-#studyView pre { white-space: pre-wrap; font-size: 11px; color: #b9c7d1; max-height: 260px; overflow: auto; }
-#studyView .end { border: 1px solid #76e5c655; border-radius: 6px; padding: 8px; }
-#studyView .bars > div { display: grid; grid-template-columns: 32px 1fr; gap: 2px 8px; align-items: center; margin: 4px 0; }
-#studyView .bars i { position: relative; height: 12px; background: #ffffff0d; border-radius: 3px; }
-#studyView .bars b { position: absolute; left: 50%; height: 12px; background: #76e5c6; border-radius: 3px; }
-#studyView .bars b.neg { left: auto; right: 50%; background: #ff759b; }
-#studyView .bars em { position: absolute; left: 50%; top: 5px; height: 2px; background: #ffc481; }
-#studyView .bars small { grid-column: 2; color: #9fb0bd; font-size: 11px; }
-#studyView .verdict strong { font-size: 22px; color: #76e5c6; margin-right: 8px; }
-#studyView .verdict small { display: block; color: #8aa0b0; margin: 4px 0; }
-#studyView .neg { color: #ff759b; } #studyView .pos { color: #76e5c6; }
-#studyView table { border-collapse: collapse; width: 100%; font-size: 12px; margin: 6px 0; }
-#studyView th, #studyView td { text-align: left; padding: 3px 6px; border-bottom: 1px solid #ffffff12; }
-#studyView .event { display: grid; grid-template-columns: 40px 76px 1fr; gap: 2px 6px; font-size: 12px; padding: 4px 0; border-bottom: 1px solid #ffffff0f; }
-#studyView .event small { grid-column: 1 / 4; color: #8aa0b0; word-break: break-all; }
-#studyView .event.model strong { color: #b5acff; } #studyView .event.harness strong { color: #76e5c6; } #studyView .event.researcher strong { color: #ffc481; }
+/* Harness layers and the Study view; uses the workspace palette. */
+#objects .legend { display: inline-flex; gap: 12px; color: #9fb0bd; font-size: 12px; }
+#objects .legend span::before { content: ''; display: inline-block; width: 10px; height: 10px; margin-right: 5px; border-radius: 2px; background: var(--c); vertical-align: -1px; }
+
+#studyView { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, .8fr); gap: 16px; padding: 4px 24px 24px; }
+#studyView .col { display: flex; flex-direction: column; background: #0f1519; border: 1px solid #ffffff14; border-radius: 10px; height: calc(100vh - 150px); min-height: 480px; }
+#studyView .col > header { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 12px 14px; border-bottom: 1px solid #ffffff10; }
+#studyView .col > :not(header) { padding: 0 14px; }
+#studyView h2 { font-size: 14px; margin: 0; font-weight: 600; }
+#studyView h2.sub { margin: 18px 0 8px; }
+#studyView .controls { display: flex; gap: 8px; align-items: center; }
+#studyView .controls label { color: #9fb0bd; font-size: 12px; }
+#studyView .controls input { width: 48px; }
+#studyView .empty { color: #8aa0b0; font-size: 13px; padding: 12px 0; }
+#studyView .pos { color: #76e5c6; } #studyView .neg { color: #ff8aa5; }
+
+#studyView .transcript { flex: 1; overflow: auto; padding-top: 10px; padding-bottom: 10px; display: flex; flex-direction: column; gap: 6px; }
+#studyView .say { margin: 8px 0 0; color: #c9d6df; font-size: 13px; line-height: 1.45; }
+#studyView .say p { margin: 0; }
+#studyView .transcript.stale { opacity: .35; }
+#studyView .col > .question { margin: 10px 14px 0; }
+#studyView .question[hidden] { display: none; }
+#studyView details.call { background: #151d23; border-radius: 6px; padding: 6px 10px; }
+#studyView details.call summary { display: grid; grid-template-columns: 96px 1fr auto; gap: 10px; align-items: baseline; cursor: pointer; list-style: none; font-size: 13px; }
+#studyView details.call summary::-webkit-details-marker { display: none; }
+#studyView details.call code { color: #ffc481; }
+#studyView details.call .args { color: #9fb0bd; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#studyView details.call .out { font-variant-numeric: tabular-nums; white-space: nowrap; }
+#studyView details.call pre { white-space: pre-wrap; font-size: 11px; color: #b9c7d1; max-height: 240px; overflow: auto; margin: 8px 0 2px; }
+#studyView .end { border-top: 1px solid #ffffff1a; margin-top: 10px; padding-top: 8px; }
+#studyView .end h3 { font-size: 13px; margin: 0 0 4px; }
+#studyView .end p { font-size: 13px; line-height: 1.5; margin: 0 0 8px; }
+#studyView .end strong { color: #f1f5f8; }
+#studyView .end small { color: #8aa0b0; }
+
+#studyView .col:nth-child(2) > div { overflow: auto; }
+#studyView .trials { display: grid; grid-template-columns: 28px 54px 64px 58px 1fr; gap: 6px 8px; align-items: center; font-size: 13px; font-variant-numeric: tabular-nums; padding-top: 10px; }
+#studyView .trials .th { color: #8aa0b0; font-size: 11px; }
+#studyView .trials .track { height: 8px; background: #ffffff0d; border-radius: 4px; overflow: hidden; }
+#studyView .trials .track b { display: block; height: 100%; background: #76e5c6; border-radius: 4px; }
+#studyView .trials .track b.neg { background: #ff8aa5; }
+#studyView .trials .track.best { outline: 1px solid #76e5c6; outline-offset: 2px; }
+#studyView .headline { display: flex; align-items: baseline; gap: 12px; }
+#studyView .headline strong { font-size: 28px; font-weight: 600; }
+#studyView .headline span { color: #9fb0bd; font-size: 13px; }
+#studyView .regions { display: grid; grid-template-columns: 44px 1fr auto; gap: 6px 10px; font-size: 13px; margin-top: 10px; font-variant-numeric: tabular-nums; }
+#studyView .regions a { color: #c9d6df; margin-right: 8px; }
+
+#studyView .events { list-style: none; margin: 0; padding: 6px 14px 14px; overflow: auto; flex: 1; min-height: 0; }
+#studyView .transcript, #studyView .col:nth-child(2) > div { min-height: 0; }
+#studyView .ask { display: grid; gap: 8px; padding: 12px 14px; border-bottom: 1px solid #ffffff10; }
+#studyView .ask textarea { width: 100%; box-sizing: border-box; resize: vertical; font: inherit; font-size: 13px; color: #e6eef3; background: #151d23; border: 1px solid #ffffff24; border-radius: 6px; padding: 8px 10px; }
+#studyView .ask .controls { justify-content: flex-end; }
+#studyView .col > header select { max-width: 60%; }
+#studyView .question { margin: 4px 0 6px; padding: 8px 12px; border-left: 3px solid #ffc481; background: #1a1f22; color: #f1e6d6; font-size: 13px; line-height: 1.45; }
+#studyView .events li { display: grid; grid-template-columns: 30px 76px 1fr; gap: 0 8px; padding: 6px 0; border-bottom: 1px solid #ffffff0b; font-size: 12px; }
+#studyView .events .seq { color: #6f8291; }
+#studyView .events small { grid-column: 2 / 4; color: #8aa0b0; }
+#studyView .events .by-model strong { color: #b5acff; } #studyView .events .by-harness strong { color: #76e5c6; } #studyView .events .by-researcher strong { color: #ffc481; }

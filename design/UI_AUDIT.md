@@ -53,3 +53,27 @@ Controls built dynamically in JavaScript are inventoried during live inspection.
 
 To be filled control by control, as a table of control · interface ·
 observed behaviour · endpoint · scope role · disposition.
+
+## Dispositions, 2026-12-18 (served by `interplane serve`, port 8788)
+
+Observed live on the reference build (8765/8766/8767) and the interplane build (8788) in a
+temporary Chrome profile. "Kept" means the code was copied unchanged; diffs are in git
+(commit 768342a is the unchanged copy of the workspace).
+
+| Interface / control | Disposition | Where it lives now | Bound to |
+|---|---|---|---|
+| Dashboard layout: question heading, study links, image shelf, Activity and outputs (Recent, In progress, Needs attention, Outputs) | Kept (CSS and classes unchanged; `overview.original.html` kept beside it) | `/` (`web/dashboard/`) | `trials`, `evaluations`, `inbox`, agent runs |
+| Dashboard image arms (Original, W+E, Overlap, development, best fixed) | Adapted to Original, Joint · control, Rule, Drawing | `/` image shelf | `/api/harness/overlay`, workspace tiles |
+| Research map: Findings headline (parent/new Dice, change), Matched comparisons (Precision Δ, Recall Δ, Wins) | Adapted into Experiments and Matched comparisons | `/#experiments` | trial headers, held-out evaluation |
+| Run monitor (runs, agents, decisions and exceptions) | Adapted into the Study view's agent transcript | `/microscopy?view=study` | `/api/harness/agent/*` |
+| Worklog | Adapted: ledger events instead of prose entries | `/#worklog` | `feed` |
+| Method, Challenge pages, research areas, threads, literature | Not yet ported; they describe the archived TEM-only study | `archive/` (sandbox) | — |
+| Workspace: collections, Import, Validation, History, tiles, Compare/Single, Pan, Profile, Region, zoom, 1:1, Raw, Drawings, Display, notes, save, export, serial strip | Kept | `/microscopy` | workspace store (native arrays by SHA-256) |
+| Workspace: "Run morphology analysis", run history, join jobs, observation selector (intervals, patches) | Replaced by "Run the 2D → 3D → 2D loop" and the Study view | `/microscopy?view=study` | harness verbs |
+| Workspace: Conditional prediction, Virtual sectioning (`prediction.js`, `workbench.js`, `native.js`, `geometry.js`) | Deleted from the interface (archived): they predict hidden gaps from assumed-depth virtual sections, which the scope excludes and the earlier evidence did not support | `archive/workspace-web/` | — |
+| Workspace layers | Adapted: Pixels, Segmentation, Rule (any trial) | TEM view | `/api/harness/overlay` |
+| Presentation | Kept unchanged | `/presentation/` | static |
+| Studio (3D) | Not yet ported; the SBF-SEM `counterparts`/`step` engine it would show is pending | sandbox only | — |
+
+Tracked gaps: the presentation's TEM chapters still use the earlier 1,000 × 760 crops
+(display-only; the no-crop rule asks for full fields); Method/Challenge pages; Studio.

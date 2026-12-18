@@ -21,11 +21,10 @@ const url = path => '/api/'+key+path
 const snapshot = () => api(url('?client='+client))
 const pressed = (node, value) => node.setAttribute('aria-pressed',String(value))
 
-let bench, job = {}, latest = {}, poll, cleanup, runs = []
+let job = {}, cleanup
 const result = () => results(job)
 const current = () => state.environment
-const context = () => ({key, job, state, records, changed, navigate, commission, planes, fields,
-                         viewers, bench, latest, selectObject, showRun, client})
+const context = () => ({key, job, state, records, changed, navigate, planes, fields, viewers, selectObject, client})
 
 function initial() {
   return {version:3, pair:[], plane:null, active:null, views:{}, overlay:false, notes:'',
@@ -328,46 +327,6 @@ function showLibrary(mode) {
   const body = $('library')
   body.replaceChildren()
   const {targets,sources,summaries} = result()
-  if (mode === 'collection' && job.id) {
-    const row = el('div','',body)
-    row.className = 'row'
-    if (job.state==='completed' && fields.length) {
-      button(row,'Predict hidden intervals',()=>navigate('prediction')).className='primary'
-    }
-    el('h2','Whole-profile matches',row)
-    el('span',targets.length+' intervals · '+sources.length+' patches · '+summaries.length+' searches',row)
-    button(row,'Run details',showRun)
-    if (job.state==='completed' && targets.length) button(row,'Profile groups',discovery)
-    if (latest.id && latest.id !== job.id) button(row,'Open latest run',()=>switchRun(latest.id))
-    if (summaries.length) {
-      const tray = el('div','',body)
-      tray.className = 'results'
-      const kinds = [...new Set(summaries.map(s=>s.kind))]
-      const filter=selection(row,'Interval type',kinds.map(id=>({id,name:id==='gap'?'Gaps':'Widths'})),state.filter,'All intervals')
-      filter.onchange=()=>{
-        state.filter=filter.value
-        state.offset=0
-        showLibrary(mode)
-        changed()
-      }
-      for(const [direction,label] of [[-1,'left'],[1,'right']]) {
-        const arrow=button(row,'',()=>tray.scrollBy({left:direction*tray.clientWidth*.8,behavior:'smooth'}))
-        arrow.title=direction<0?'Previous intervals':'Next intervals'
-        icon(arrow,label)
-      }
-      tray.onscrollend=()=>{state.offset=tray.scrollLeft;changed()}
-      const ordered = result().review_order?.map(id=>summaries.find(s=>s.search===id)) || summaries
-      for (const s of ordered) {
-        if(state.filter && kinds.includes(state.filter) && state.filter!==s.kind)continue
-        const item = button(tray,s.name,()=>bench.selectTarget(s.target))
-        item.title = s.search
-        el('small',s.eligible+' eligible'+(s.positions?' · review '+s.positions.TEM+' → '+s.positions.refined:''),item)
-      }
-      tray.scrollLeft=state.offset || 0
-    }
-    if (job.state === 'failed') el('p',job.stage,body).className = 'error'
-    if (job.state === 'completed' && !summaries.length) el('p','No comparisons · Inspect exclusions in Run details.',body)
-  }
   for (const kind of new Set(manifest.records.map(r=>r.kind))) {
     const group = kind === 'SBF-SEM' ? 'serial' : 'tem'
     if (mode !== 'collection' && mode !== group) continue
@@ -398,8 +357,6 @@ function layout() {
   cleanup = null
   viewers.forEach(v => v.destroy())
   viewers = []
-  bench.detach()
-  bench.ctx = context()
   const mode = current()
   for (const b of $('modes').children) pressed(b,b.id === mode)
   $('object').textContent = state.active || ''
@@ -631,137 +588,6 @@ window.addEventListener('keydown', event => {
   if (id) { event.preventDefault(); $(id).click() }
 })
 
-const jobURL = id => url('/join'+(id ? '?batch='+encodeURIComponent(id) : ''))
-const busy = j => ['queued','running','pausing','paused'].includes(j.state)
-function progress() {
-  clearTimeout(poll)
-  $('execution').textContent = latest.id ? latest.state+' · '+latest.stage : 'Run history'
-  $('execution').title = $('execution').textContent
-  $('commission').disabled = busy(latest)
-  if (busy(latest)) poll = setTimeout(refresh,2200)
-}
-
-async function refresh() {
-  try {
-    const data = await api(jobURL())
-    latest = data
-    if (!job.id || job.id === data.id) {
-      job = data
-      if (!$('library').hidden) {
-        const y = window.scrollY
-        showLibrary(current())
-        window.scrollTo(0,y)
-      }
-      if (current() === 'virtual') bench.progress(job)
-    }
-    progress()
-    if ($('panel').open && $('runEvents')) showRun()
-  } catch (e) {
-    $('execution').textContent = e.message
-    poll = setTimeout(refresh,5000)
-  }
-}
-
-async function switchRun(id) {
-  job = await api(jobURL(id))
-  Object.assign(state,{batch:job.id,cut:null,interval:null,patch:null,pins:{},study:null,site:null})
-  $('panel').close()
-  navigate('collection')
-  await refresh()
-}
-
-async function commission(options={}) {
-  const body = panel(options.parent ? 'Recompute morphology' : 'Run morphology analysis')
-  if (options.edit) describe(body,'Contour revision',options.edit,true)
-  el('p',manifest.title+' · '+fields.length+' fields · '+planes.length+' serial sections',body)
-  const offline = el('label','Deterministic search only',body)
-  const check = el('input','',offline)
-  check.type='checkbox'
-  const command = crypto.randomUUID()
-  const error = el('p','',body)
-  const submit = button(body,options.parent ? 'Create revised run' : 'Run search',async()=>{
-    submit.disabled = true
-    try {
-      const data = await api(url('/join/submit'),{command,...options,...(check.checked?{agent:'offline'}:{})})
-      latest = await api(jobURL(data.id))
-      $('panel').close()
-      if (current()==='collection' || !job.id) {
-        job = latest
-        state.batch = job.id
-        state.study=state.site=null
-        changed()
-        layout()
-      }
-      progress()
-    } catch(e) { error.textContent=e.message; submit.disabled=false }
-  })
-  submit.className = 'primary'
-}
-
-async function discovery() {
-  const body=panel('Profile groups')
-  const data=await api(url('/join/discovery/'+job.id))
-  el('p',data.profiles+' widths · '+data.denominator+' pairs · '+data.groups.length+' groups',body)
-  el('p',data.method,body)
-  for (const [title,items] of [['Groups',data.groups],['Counterexamples',data.counterexamples]]) {
-    if (!items.length) continue
-    el('h3',title,body)
-    for (const item of items) {
-      const line=el('div','',body)
-      el('span','Δ '+Number(item.residual_nm.toFixed(2))+' nm · excursion Δ '+item.divergence_nm+' nm',line)
-      item.trials.forEach((id,i)=>{
-        const target=result().targets.find(t=>t.id===item.targets[i])
-        const source=result().sources.find(t=>t.id===item.sources[i])
-        button(line,target.name+' / '+source.name,()=>{ $('panel').close();bench.selectTrial(id) })
-      })
-    }
-  }
-}
-
-async function showRun() {
-  const body = panel('Run history')
-  const events = el('div','',body)
-  events.id = 'runEvents'
-  try {
-    runs = await api(url('/join/runs'))
-    if (!runs.length) el('p','No runs yet.',events)
-    for (const run of runs) {
-      const row = el('div','',events)
-      el('p',new Date(run.created*1000).toLocaleString()+' · '+run.state+' · '+run.stage,row)
-      button(row,'Open '+run.id.slice(0,8),()=>switchRun(run.id))
-      const actions = {running:['pause','cancel'],paused:['resume','cancel'],queued:['cancel'],failed:['resume']}
-      for (const action of actions[run.state] || []) button(row,action,async()=>{
-        await api(url('/join/control'),{batch:run.id,action})
-        await refresh()
-      })
-      el('a','Export ZIP',row).href=url('/join/export/'+run.id)
-    }
-    if (job.id) {
-      describe(events,'Protocol · '+job.id,job.plan)
-      for (const [name,label] of Object.entries({failures:'Exclusions',review:'Review order',simulation:'Simulation',usage:'Resources',groups:'Groups'})) {
-        if (result()[name]) describe(events,label,result()[name])
-      }
-    }
-  } catch(e) { el('p',e.message,events) }
-}
-
-async function upgrade(collection) {
-  for (const suffix of ['','.pending']) {
-    const old = 'nomad.draft.'+collection+suffix
-    if (!localStorage.getItem(old)) continue
-    let data
-    try { data = JSON.parse(localStorage.getItem(old)) }
-    catch { data = {unreadable:localStorage.getItem(old)} }
-    const {state:clean} = await api('/api/'+collection+'/upgrade',data)
-    const next = 'microscopy.v3.'+collection
-    if (clean && !localStorage.getItem(next)) {
-      const {stamp,base,client}=data
-      localStorage.setItem(next,JSON.stringify({stamp,base,client,state:clean}))
-    }
-    localStorage.removeItem(old)
-  }
-}
-
 async function open() {
   const collections = await api('/api/collections')
   $('empty').hidden = !!collections.length
@@ -781,7 +607,6 @@ async function open() {
   }
   localStorage.microscopyProject = key
   $('collections').value = key
-  for (const c of collections) await upgrade(c.id)
   const data = await snapshot()
   manifest = data.manifest
   records = Object.fromEntries(manifest.records.map(r => [r.name,r]))
@@ -792,10 +617,8 @@ async function open() {
   const local = JSON.parse(localStorage.getItem(draftKey))
   const draft = local?.state?.version===3 && (!data.draft || local.stamp >= data.draft.stamp) ? local : data.draft
   state = initial()
-  bench = {detach(){}, open(){}, progress(){}, selectTarget(){}, selectTrial(){}}
   document.querySelector('main').hidden = false
   for (const b of $('modes').children) b.onclick = () => navigate(b.id)
-  $('commission').onclick = () => navigate('study')
   try {
     if (params.has('revision')) {
       revision = Number(params.get('revision'))
@@ -812,7 +635,6 @@ async function open() {
     }
     if (state.version !== 3) throw Error('Obsolete view')
     single = Boolean(state.single)
-    latest = {}
     const batch = params.get('batch') || state.batch
     if (batch && batch!==state.batch) {
       state.cut=null

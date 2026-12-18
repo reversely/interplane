@@ -1,11 +1,21 @@
-// Harness layers and panels for the workspace. Every action is a harness verb (POST /api/harness/<verb>);
-// the same verbs are served to models over MCP. Nothing here computes science in the browser.
-import {$, api, el, panel, notify} from './ui.js'
-import {button, selection, toggle, describe} from './plots.js'
+// Harness layers and the Study view. Every action is a harness verb (POST /api/harness/<verb>);
+// models reach the same verbs over MCP. Nothing here computes science in the browser.
+import {$, api, el, notify} from './ui.js'
+import {selection, toggle} from './plots.js'
 
-export const verb = async (name, args = {}) => (await api('/api/harness/' + name, args)).result
-const pct = v => v == null ? '—' : (100 * v).toFixed(2) + '%'
-const pts = v => (v >= 0 ? '+' : '') + (100 * v).toFixed(2) + ' pts'
+const verb = async (name, args = {}) => (await api('/api/harness/' + name, args)).result
+const pct = v => (100 * v).toFixed(1) + '%'
+const pp = v => (v >= 0 ? '+' : '−') + Math.abs(100 * v).toFixed(2)
+const tone = v => v >= 0 ? 'pos' : 'neg'
+
+function swatches(parent, items) {
+  const key = el('span', '', parent)
+  key.className = 'legend'
+  for (const [label, colour] of items) {
+    const s = el('span', label, key)
+    s.style.setProperty('--c', colour)
+  }
+}
 
 // ---------------------------------------------------------------- viewer layers
 export function inspectHarness(ctx) {
@@ -21,10 +31,8 @@ export function inspectHarness(ctx) {
   const invalidate = () => { changed(); viewers.forEach(v => v.invalidate()) }
   const load = () => {
     for (const v of tem) {
-      const want = layers.segmentation ? '/api/harness/overlay/' + key + '/' + v.record.name +
-        (state.trial ? '?trial=' + state.trial : '') : null
-      const have = overlays.get(v.record.name)
-      if (!want || have?.src.endsWith(want)) continue
+      const want = layers.segmentation ? `/api/harness/overlay/${key}/${v.record.name}` + (state.trial ? '?trial=' + state.trial : '') : null
+      if (!want || overlays.get(v.record.name)?.src.endsWith(want)) continue
       const img = new Image()
       overlays.set(v.record.name, img)
       $('status').textContent = 'Segmenting ' + v.record.name + '…'
@@ -38,228 +46,229 @@ export function inspectHarness(ctx) {
     toggle(bar, 'Segmentation', !!layers.segmentation, v => { layers.segmentation = v; state.raw = false; load(); invalidate() })
     verb('trials').then(trials => {
       if (dead || !trials.length) return
-      const pick = selection(bar, 'Rule', trials.map(t => ({id: t.id, name: '#' + t.number + ' · ' +
-        Object.entries(t.header.params).map(([k, n]) => k + ' ' + n).join(', ')})), state.trial, 'Rule off (control)')
+      const pick = selection(bar, 'Rule', trials.map(t => ({id: t.id, name: `Trial ${t.number} · extend ${t.header.params.extend_logit} · floor ${t.header.params.min_fragment_nm} nm`})),
+        state.trial, 'Rule off')
       pick.onchange = () => { state.trial = pick.value || null; layers.segmentation = true; load(); invalidate() }
+      swatches(bar, [['Mask', '#ffaa00'], ['Added', '#5af0a0'], ['Removed', '#ff5a78']])
     }).catch(() => {})
-    el('span', 'Orange: mask outline · green: added by rule · red: removed by rule', bar).className = 'hint'
-  } else {
-    el('span', 'SBF-SEM: use the study panel for 3D evidence', bar).className = 'hint'
   }
   load()
   for (const viewer of viewers) {
     viewer.events.paint = (c, x, y, z) => {
       const img = overlays.get(viewer.record.name)
-      if (layers.segmentation && img?.naturalWidth) {
-        c.save()
-        c.imageSmoothingEnabled = false
-        c.drawImage(img, x, y, img.width * z, img.height * z)
-        c.restore()
-      }
+      if (!layers.segmentation || !img?.naturalWidth) return
+      c.save()
+      c.imageSmoothingEnabled = false
+      c.drawImage(img, x, y, img.width * z, img.height * z)
+      c.restore()
     }
   }
   return () => { dead = true }
 }
 
-// ---------------------------------------------------------------- study panel
-function table(parent, head, rows) {
-  const t = el('table', '', parent)
-  const h = t.createTHead().insertRow()
-  for (const name of head) el('th', name, h)
-  const body = t.createTBody()
-  for (const row of rows) {
-    const r = body.insertRow()
-    for (const cell of row) r.insertCell().append(cell instanceof Node ? cell : document.createTextNode(cell))
-  }
-  return t
-}
-
-export async function studyPanel(ctx) {
-  const body = panel('2D → 3D → 2D study')
-  el('p', 'The harness scores every rule. Trials read training regions only. A frozen rule is scored once on held-out regions against the same model with the rule off.', body)
-
-  el('h3', '1 · 3D evidence from SBF-SEM', body)
-  const ev = el('div', '', body)
-  const measure = button(ev, 'Measure SBF-SEM evidence', async () => {
-    measure.disabled = true
-    measure.textContent = 'Registering 7 native planes…'
-    try { showEvidence(await verb('evidence')) } catch (e) { notify(e.message); measure.disabled = false }
-  })
-  const showEvidence = e => {
-    ev.replaceChildren()
-    const f = e.fragment_floor
-    el('p', `Drawn course in 0031: ${(f.course_nm / 1000).toFixed(1)} µm in ${f.runs} runs. Runs shorter than ` +
-      `${Math.round(f.floor_nm)} nm hold ${pct(f.lost_fraction)} of the course (budget ${pct(f.budget)}).`, ev)
-    table(ev, ['Planes', 'Shift y, x (px)', 'Peak z'], e.registration.map(r =>
-      [r.source + ' → ' + r.target, r.dy_px + ', ' + r.dx_px, String(r.z)]))
-    el('small', e.method, ev)
-  }
-
-  el('h3', '2 · Trials on training regions', body)
-  const form = el('form', '', body)
-  form.className = 'trial'
-  const field = (label, name, value, step) => {
-    const input = el('input', '', el('label', label, form))
-    Object.assign(input, {type: 'number', name, value, step, min: 0, required: true})
-    return input
-  }
-  field('Extend · logit', 'extend_logit', 0.5, 0.05)
-  field('Fragment floor · nm', 'min_fragment_nm', 476, 1)
-  const why = el('input', '', el('label', 'Rationale', form))
-  Object.assign(why, {name: 'rationale', required: true, minLength: 10, maxLength: 400,
-    value: 'Continuity: the lamina is a sheet, so its section is a long course (SBF-SEM floor).'})
-  const run = el('button', 'Run trial', form)
-  run.className = 'primary'
-  const list = el('div', '', body)
-  form.onsubmit = async event => {
-    event.preventDefault()
-    run.disabled = true
-    run.textContent = 'Scoring 5 folds…'
-    try {
-      const d = Object.fromEntries(new FormData(form))
-      const trials = await verb('trials')
-      await verb('trial', {kind: 'tracer_prior', rationale: d.rationale, evidence: ['sbf'],
-        parent: trials.at(-1)?.id ?? null,
-        params: {extend_logit: +d.extend_logit, min_fragment_nm: +d.min_fragment_nm}})
-      await showTrials()
-    } catch (e) { notify(e.message) }
-    run.disabled = false
-    run.textContent = 'Run trial'
-  }
-
-  el('h3', '3 · Held-out score (frozen)', body)
-  const held = el('div', '', body)
-
-  async function showTrials() {
-    const trials = await verb('trials')
-    list.replaceChildren()
-    if (!trials.length) return el('p', 'No trials yet.', list)
-    const best = Math.max(...trials.map(t => t.mean_dice_change))
-    table(list, ['#', 'By', 'Extend', 'Floor nm', 'Mean Δ Dice', 'Worst fold', 'Rationale'], trials.map(t => {
-      const b = document.createElement('b')
-      b.textContent = pts(t.mean_dice_change)
-      if (t.mean_dice_change === best) b.className = 'best'
-      return [String(t.number), t.actor, String(t.header.params.extend_logit), String(t.header.params.min_fragment_nm),
-              b, pts(t.worst_fold_dice_change), t.rationale]
-    }))
-    const last = trials.at(-1)
-    describe(list, 'Header of trial #' + last.number, last.header)
-    showHeld(trials)
-  }
-
-  async function showHeld(trials) {
-    held.replaceChildren()
-    const evaluations = await verb('evaluations')
-    for (const e of evaluations) {
-      el('p', `Rule ${e.rule} · frozen ${e.frozen_sha256.slice(0, 12)} · from trial ${e.trial}`, held)
-      table(held, ['', 'Dice', 'Precision', 'Recall'], [
-        ['Control (rule off)', pct(e.control_summary.dice), pct(e.control_summary.precision), pct(e.control_summary.recall)],
-        ['Rule', pct(e.rule_summary.dice), pct(e.rule_summary.precision), pct(e.rule_summary.recall)],
-        ['Change', pts(e.dice_change), pts(e.rule_summary.precision - e.control_summary.precision),
-         pts(e.rule_summary.recall - e.control_summary.recall)]])
-      table(held, ['Region', 'Control', 'Rule'], Object.entries(e.regions).map(([g, r]) =>
-        [g, pct(r.control.dice), pct(r.rule.dice)]))
-    }
-    if (!trials.length) return
-    const row = el('div', '', held)
-    row.className = 'row'
-    const pick = selection(row, 'Trial', trials.map(t => ({id: t.id, name: '#' + t.number + ' · ' + pts(t.mean_dice_change)})),
-      trials.reduce((a, b) => b.mean_dice_change > a.mean_dice_change ? b : a).id)
-    const submit = button(row, 'Freeze and score held-out', async () => {
-      if (!confirm('Held-out regions are scored once per rule. Freeze this trial?')) return
-      submit.disabled = true
-      submit.textContent = 'Scoring held-out regions…'
-      try {
-        await verb('submit_rule', {trial: pick.value, rationale: 'Best training trial'})
-        await showHeld(trials)
-      } catch (e) { notify(e.message); submit.disabled = false }
+// ---------------------------------------------------------------- study view
+// Agent text uses light Markdown: paragraphs, line breaks and **bold**. Built with DOM nodes, never innerHTML.
+function prose(node, text) {
+  for (const block of text.trim().split(/\n{2,}/)) {
+    const p = el('p', '', node)
+    block.split('\n').forEach((line, i) => {
+      if (i) p.append(document.createElement('br'))
+      line.split(/(\*\*[^*]+\*\*)/).forEach(part => {
+        if (part.startsWith('**') && part.endsWith('**')) el('strong', part.slice(2, -2), p)
+        else if (part) p.append(document.createTextNode(part.replace(/`/g, '')))
+      })
     })
-    submit.className = 'primary'
-    el('small', evaluations.length + ' of 2 held-out submissions used', row)
   }
+  return node
+}
+const HIDDEN = new Set(['ToolSearch'])           // runtime plumbing, not contract calls
 
-  showTrials().catch(e => el('p', e.message, list))
-  verb('feed', {since: 0}).then(events => {
-    if (events.some(e => e.verb === 'evidence')) measure.click()
-  }).catch(() => {})
+function brief(call) {
+  const a = call.args
+  if (a.params) return Object.entries(a.params).map(([k, v]) => `${k.replace('_logit', '').replace('min_fragment_nm', 'floor')} ${v}`).join(' · ')
+  if (a.trial) return a.trial
+  return ''
 }
 
-// ---------------------------------------------------------------- ledger
-export async function ledgerPanel() {
-  const body = panel('Harness ledger')
-  el('p', 'Append-only, hash-chained. Every verb call by the researcher, the model and the harness.', body)
-  try {
-    const events = await verb('feed', {since: 0})
-    if (!events.length) el('p', 'No events yet.', body)
-    table(body, ['#', 'Actor', 'Verb', 'Payload'], events.slice().reverse().map(e =>
-      [String(e.seq), e.actor, e.verb, JSON.stringify(e.payload).slice(0, 160)]))
-  } catch (e) { el('p', e.message, body) }
+function outcome(verbName, text) {
+  let d
+  try { d = JSON.parse(text) } catch {
+    const records = (text.match(/"id":/g) || []).length
+    return records ? `${records}+ records` : text.replace(/\s+/g, ' ').slice(0, 90)
+  }
+  if (d.error) return d.error
+  if (verbName === 'trial') return {text: `${pp(d.mean_dice_change)} pp`, value: d.mean_dice_change}
+  if (verbName === 'submit_rule') return {text: `held-out ${pp(d.dice_change)} pp` + (d.reused ? ' · stored score' : ''), value: d.dice_change}
+  if (verbName === 'evidence') return `floor ${Math.round(d.fragment_floor.floor_nm)} nm · ${d.registration.length + 1} planes registered`
+  if (verbName === 'vocabulary') return `${Object.keys(d.classes).length} classes · ${d.bounds.rule_kinds.length} rule kinds`
+  if (Array.isArray(d)) return `${d.length} record${d.length === 1 ? "" : "s"}`
+  return ''
 }
-
-// ---------------------------------------------------------------- study view (inline, live)
-const ROLE = {evidence: 'model → harness · 3D', trial: 'model → harness · training only', trials: 'model → harness',
-  submit_rule: 'model → harness → evaluator · held-out once', evaluations: 'model → harness',
-  vocabulary: 'model → harness', feed: 'model → harness'}
 
 export function studyView(ctx) {
-  const {key, navigate, state, changed} = ctx
+  const {state, navigate} = ctx
   const root = $('studyView')
   root.replaceChildren()
-  let dead = false, timer, run = null, seen = 0
-  const cols = ['agent', 'results', 'ledger'].map(id => { const c = el('section', '', root); c.className = 'col ' + id; return c })
+  let dead = false, timer, run = null, seen = 0, ledgerSeen = 0
+  const column = (title) => {
+    const c = el('section', '', root)
+    c.className = 'col'
+    const head = el('header', '', c)
+    el('h2', title, head)
+    return [c, head]
+  }
 
-  // Agent column
-  const [agent, res, led] = cols
-  el('h2', 'Agent run · model role over MCP', agent)
-  el('p', 'Claude Code calls harness verbs. The harness enforces roles, budgets and training-only trials, and scores the held-out regions once per frozen rule.', agent).className = 'note'
-  const bar = el('div', '', agent)
-  bar.className = 'row'
-  const budget = el('input', '', el('label', 'Trial budget ', bar))
+  // Agent
+  const [agent, agentHead] = column('Agent')
+  const pick = el('select', '', agentHead)
+  pick.setAttribute('aria-label', 'Run')
+  const ask = el('form', '', agent)
+  ask.className = 'ask'
+  const question = el('textarea', '', ask)
+  Object.assign(question, {rows: 2, required: true, minLength: 10, maxLength: 600,
+    placeholder: 'Ask about a TEM appearance, e.g. why the lamina looks interrupted in a field'})
+  question.setAttribute('aria-label', 'Question for the agent')
+  const row = el('div', '', ask)
+  row.className = 'controls'
+  const budget = el('input', '', el('label', 'Trials ', row))
   Object.assign(budget, {type: 'number', min: 1, max: 20, value: 8})
-  const go = button(bar, 'Start agent run', async () => {
-    go.disabled = true
-    try { run = (await api('/api/harness/agent/start', {trials: +budget.value})).result.id; seen = 0; log.replaceChildren(); await poll() }
-    catch (e) { notify(e.message); go.disabled = false }
-  })
+  const go = el('button', 'Start run', row)
   go.className = 'primary'
-  const pick = el('select', '', bar)
-  pick.setAttribute('aria-label', 'Agent run')
+  ask.onsubmit = async event => {
+    event.preventDefault()
+    go.disabled = true
+    try {
+      run = (await api('/api/harness/agent/start', {question: question.value, trials: +budget.value})).result.id
+      seen = 0
+      log.replaceChildren()
+      log.classList.remove('stale')
+      question.value = ''
+      await poll()
+    } catch (e) { notify(e.message); go.disabled = false }
+  }
+  const pinned = el('blockquote', '', agent)
+  pinned.className = 'question'
+  pinned.hidden = true
   const log = el('div', '', agent)
   log.className = 'transcript'
+  question.oninput = () => log.classList.toggle('stale', !!question.value.trim())
   pick.onchange = () => { run = pick.value; seen = 0; log.replaceChildren(); poll() }
-
   const calls = new Map()
-  function addItem(it) {
-    if (it.kind === 'say') { el('p', it.text, log).className = 'say'; return }
+
+  function add(it) {
+    if (it.kind === 'say') { prose(el('p', '', log), it.text).className = 'say'; return }
     if (it.kind === 'call') {
+      if (HIDDEN.has(it.verb)) return
       const box = el('details', '', log)
       box.className = 'call'
       const s = el('summary', '', box)
       el('code', it.verb, s)
-      el('span', ROLE[it.verb] || 'model → harness', s).className = 'role'
-      const brief = it.args.params ? JSON.stringify(it.args.params) : it.args.trial || ''
-      el('span', brief, s).className = 'brief'
+      el('span', brief(it), s).className = 'args'
       el('pre', JSON.stringify(it.args, null, 1), box)
+      box.dataset.verb = it.verb
       calls.set(it.id, box)
       return
     }
     if (it.kind === 'result') {
       const box = calls.get(it.id)
       if (!box) return
-      box.classList.add(it.error ? 'error' : 'ok')
-      let short = it.text
-      try { const d = JSON.parse(it.text); short = d.mean_dice_change != null ? `training Δ ${pts(d.mean_dice_change)} · worst fold ${pts(d.worst_fold_dice_change)}` :
-        d.dice_change != null ? `held-out Δ ${pts(d.dice_change)} (control ${pct(d.control_summary.dice)} → rule ${pct(d.rule_summary.dice)})` : short.slice(0, 140) } catch {}
-      el('span', short, box.querySelector('summary')).className = 'outcome'
+      const o = outcome(box.dataset.verb, it.text)
+      const out = el('span', typeof o === 'string' ? o : o.text, box.querySelector('summary'))
+      out.className = 'out ' + (it.error ? 'neg' : typeof o === 'string' ? '' : tone(o.value))
       el('pre', it.text, box)
       return
     }
     if (it.kind === 'end') {
-      const p = el('div', '', log)
-      p.className = 'end'
-      el('strong', 'Run finished', p)
-      el('span', ` · ${it.turns} turns · ${Math.round(it.seconds)} s` + (it.cost_usd ? ` · $${it.cost_usd.toFixed(2)}` : ''), p)
-      el('p', it.text, p)
+      const end = el('div', '', log)
+      end.className = 'end'
+      el('h3', 'Report', end)
+      prose(el('div', '', end), it.text)
+      el('small', `${it.turns} turns · ${Math.round(it.seconds)} s` + (it.cost_usd ? ` · $${it.cost_usd.toFixed(2)}` : ''), end)
+    }
+  }
+
+  // Trials and held-out
+  const [results] = column('Trials')
+  const trialBox = el('div', '', results)
+  el('h2', 'Held-out', results).className = 'sub'
+  const heldBox = el('div', '', results)
+
+  async function showResults() {
+    const [trials, evaluations] = await Promise.all([verb('trials'), verb('evaluations')])
+    trialBox.replaceChildren()
+    if (!trials.length) el('p', 'No trials yet', trialBox).className = 'empty'
+    const top = Math.max(0.001, ...trials.map(t => Math.abs(t.mean_dice_change)))
+    const best = trials.reduce((a, t) => !a || t.mean_dice_change > a.mean_dice_change ? t : a, null)
+    const grid = el('div', '', trialBox)
+    grid.className = 'trials'
+    for (const h of ['', 'Extend', 'Floor', 'Δ Dice', '']) el('span', h, grid).className = 'th'
+    for (const t of trials) {
+      const p = t.header.params
+      const cells = [String(t.number), String(p.extend_logit), p.min_fragment_nm + ' nm', pp(t.mean_dice_change)]
+      cells.forEach((v, i) => {
+        const c = el('span', v, grid)
+        if (i === 3) c.className = tone(t.mean_dice_change)
+        c.title = `${t.actor}: ${t.rationale}`
+      })
+      const track = el('i', '', grid)
+      track.className = 'track' + (t === best ? ' best' : '')
+      const b = el('b', '', track)
+      b.style.width = (100 * Math.abs(t.mean_dice_change) / top) + '%'
+      b.className = tone(t.mean_dice_change)
+      track.title = `worst fold ${pp(t.worst_fold_dice_change)} pp · ${t.actor}`
+    }
+    heldBox.replaceChildren()
+    if (!evaluations.length) el('p', 'No rule submitted', heldBox).className = 'empty'
+    for (const e of evaluations) {
+      const head = el('div', '', heldBox)
+      head.className = 'headline'
+      el('strong', pp(e.dice_change) + ' pp', head).className = tone(e.dice_change)
+      el('span', `Dice ${pct(e.control_summary.dice)} → ${pct(e.rule_summary.dice)}`, head)
+      const grid = el('div', '', heldBox)
+      grid.className = 'regions'
+      for (const [g, r] of Object.entries(e.regions)) {
+        el('span', g, grid)
+        const fields = el('span', '', grid)
+        for (const f of e.header.folds[g].fields) {
+          const a = el('a', f, fields)
+          a.href = '#'
+          a.title = `${pct(e.fields[f].control_dice)} → ${pct(e.fields[f].rule_dice)}`
+          a.onclick = ev => {
+            ev.preventDefault()
+            state.trial = e.trial
+            state.layers = {...(state.layers || {}), pixels: true, segmentation: true}
+            navigate('tem', f)
+          }
+        }
+        el('span', pp(r.rule.dice - r.control.dice), grid).className = tone(r.rule.dice - r.control.dice)
+      }
+    }
+  }
+
+  // Ledger
+  const [ledger] = column('Ledger')
+  const feed = el('ol', '', ledger)
+  feed.className = 'events'
+  const describeEvent = e => {
+    const p = e.payload
+    if (e.verb === 'trial') return `${pp(p.mean_dice_change)} pp · extend ${p.params.extend_logit} · floor ${p.params.min_fragment_nm}`
+    if (e.verb === 'freeze') return 'sha256 ' + p.sha256.slice(0, 12)
+    if (e.verb === 'evaluated') return `held-out ${pp(p.dice_change)} pp`
+    if (e.verb === 'evidence') return `floor ${p.floor_nm} nm`
+    if (e.verb === 'submit_rule' && p.reused) return 'stored score returned'
+    return Object.keys(p).join(', ')
+  }
+  async function showLedger() {
+    for (const e of await verb('feed', {since: ledgerSeen})) {
+      const li = document.createElement('li')
+      li.className = 'by-' + e.actor
+      el('span', String(e.seq), li).className = 'seq'
+      el('strong', e.actor, li)
+      el('code', e.verb, li)
+      el('small', describeEvent(e), li)
+      li.title = 'hash ' + e.hash
+      feed.prepend(li)
+      ledgerSeen = e.seq
     }
   }
 
@@ -268,82 +277,30 @@ export function studyView(ctx) {
     if (dead) return
     try {
       const runs = (await api('/api/harness/agent/runs')).result
-      pick.replaceChildren(...runs.map(r => new Option(r.id + ' · ' + r.state + ' · ' + new Date(r.started * 1000).toLocaleTimeString(), r.id)))
+      pick.replaceChildren(...runs.map(r => {
+        const o = new Option(`Run ${new Date(r.started * 1000).toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'})} · ${r.state}`, r.id)
+        o.title = r.question || 'Scripted brief (before questions were supported)'
+        return o
+      }))
+      pick.hidden = !runs.length
       run ||= runs[0]?.id
       if (run) pick.value = run
       const active = runs.some(r => r.state === 'running')
       go.disabled = active
+      go.textContent = active ? 'Running…' : 'Start run'
       if (run) {
-        const data = (await api('/api/harness/agent/' + run + '?after=' + seen)).result
-        data.items.forEach(addItem)
+        const data = (await api(`/api/harness/agent/${run}?after=${seen}`)).result
+        if (!seen) {
+          pinned.textContent = data.question || ''
+          pinned.hidden = !data.question
+        }
+        data.items.forEach(add)
         seen = data.total
-        log.scrollTop = log.scrollHeight
-      }
+        if (data.items.length) log.scrollTop = log.scrollHeight
+      } else if (!log.childElementCount) el('p', 'Start a run to watch the agent work through the harness.', log).className = 'empty'
       await Promise.all([showResults(), showLedger()])
-      timer = setTimeout(poll, active ? 2000 : 8000)
-    } catch (e) { notify(e.message); timer = setTimeout(poll, 8000) }
-  }
-
-  // Results column
-  async function showResults() {
-    const [trials, evaluations] = await Promise.all([verb('trials'), verb('evaluations')])
-    res.replaceChildren()
-    el('h2', 'Trials · training regions', res)
-    if (!trials.length) el('p', 'No trials yet.', res).className = 'note'
-    else {
-      const chart = el('div', '', res)
-      chart.className = 'bars'
-      const top = Math.max(...trials.map(t => Math.abs(t.mean_dice_change)), 0.001)
-      for (const t of trials) {
-        const r = el('div', '', chart)
-        el('span', '#' + t.number, r)
-        const track = el('i', '', r)
-        const b = el('b', '', track); b.style.width = (50 * Math.abs(t.mean_dice_change) / top) + '%'
-        b.className = t.mean_dice_change < 0 ? 'neg' : ''
-        const w = el('em', '', track); w.style.width = (50 * Math.abs(t.worst_fold_dice_change) / top) + '%'
-        el('small', pts(t.mean_dice_change) + ' · worst ' + pts(t.worst_fold_dice_change) + ' · ' + t.actor + ' · extend ' + t.header.params.extend_logit + ', floor ' + t.header.params.min_fragment_nm + ' nm', r)
-        r.title = t.rationale
-      }
-      el('small', 'Bar: mean Δ Dice over 5 folds · line: worst fold · hover for rationale', res).className = 'note'
-    }
-    el('h2', 'Held-out · frozen, scored once', res)
-    if (!evaluations.length) el('p', 'No rule submitted yet.', res).className = 'note'
-    for (const e of evaluations) {
-      const card = el('div', '', res)
-      card.className = 'card verdict'
-      el('strong', pts(e.dice_change) + ' Dice', card)
-      el('span', ` control ${pct(e.control_summary.dice)} → rule ${pct(e.rule_summary.dice)} · precision ${pts(e.rule_summary.precision - e.control_summary.precision)} · recall ${pts(e.rule_summary.recall - e.control_summary.recall)}`, card)
-      el('small', `${e.rule} · sha256 ${e.frozen_sha256.slice(0, 12)} · from ${e.trial} · params ${JSON.stringify(e.header.params)}`, card)
-      table(card, ['Field', 'Region', 'Control', 'Rule', 'Δ'], Object.entries(e.fields).map(([f, v]) => {
-        const open = document.createElement('a')
-        open.textContent = f + ' ↗'
-        open.href = '#'
-        open.onclick = ev => { ev.preventDefault(); state.trial = e.trial; state.layers = {...(state.layers || {}), pixels: true, segmentation: true}; navigate('tem', f) }
-        const d = el('span', pts(v.rule_dice - v.control_dice), document.createElement('div'))
-        d.className = v.rule_dice < v.control_dice ? 'neg' : 'pos'
-        return [open, Object.entries(e.regions).find(([g]) => e.header.folds[g]?.fields.includes(f))?.[0] || '', pct(v.control_dice), pct(v.rule_dice), d]
-      }))
-      el('small', 'Open a field to see the rule on the image: green added, red removed, orange outline.', card).className = 'note'
-    }
-  }
-
-  // Ledger column
-  let ledgerSeen = 0
-  const feed = el('div', '', led)
-  async function showLedger() {
-    if (!ledgerSeen) { led.replaceChildren(); el('h2', 'Ledger · hash-chained', led); led.append(feed) }
-    const events = await verb('feed', {since: ledgerSeen})
-    for (const e of events) {
-      const r = document.createElement('div')
-      r.className = 'event ' + e.actor
-      el('span', '#' + e.seq, r)
-      el('strong', e.actor, r)
-      el('code', e.verb, r)
-      el('small', JSON.stringify(e.payload).slice(0, 140), r)
-      r.title = 'hash ' + e.hash
-      feed.prepend(r)
-      ledgerSeen = e.seq
-    }
+      if (!dead) timer = setTimeout(poll, active ? 2000 : 10000)
+    } catch (e) { notify(e.message); if (!dead) timer = setTimeout(poll, 10000) }
   }
   poll()
   return () => { dead = true; clearTimeout(timer) }
