@@ -190,10 +190,17 @@ export function studyView(ctx) {
       const card = calls.get(it.id)
       if (!card) return
       if (card.dataset.verb === 'trial' && !it.error) doneTrials++
-      const o = outcome(card.dataset.verb, it.text)
       const out = card.querySelector('.out')
+      if (it.error) {                                  // a refusal is part of the contract: show it whole
+        out.textContent = it.text.startsWith('Contract') ? 'Refused' : 'Fault'
+        out.className = 'out neg'
+        el('span', it.text.replace(/^Contract:\s*/, ''), card.querySelector('summary')).className = 'refusal'
+        el('pre', it.text, card).className = 'raw'
+        return
+      }
+      const o = outcome(card.dataset.verb, it.text)
       out.textContent = typeof o === 'string' ? o : o.text
-      out.className = 'out ' + (it.error ? 'neg' : typeof o === 'string' ? '' : tone(o.value))
+      out.className = 'out ' + (typeof o === 'string' ? '' : tone(o.value))
       el('pre', it.text, card).className = 'raw'
       return
     }
@@ -369,9 +376,11 @@ export function studyView(ctx) {
       go.textContent = active ? 'Running…' : 'Start run'
       if (run) {
         const data = (await api(`/api/harness/agent/${run}?after=${seen}`)).result
+        const opening = seen === 0
         data.items.forEach(add)
         seen = data.total
-        if (data.items.length) steps.scrollTop = steps.scrollHeight
+        // follow a live run; open a finished one from its first step
+        if (data.items.length) steps.scrollTop = opening && current?.state !== 'running' ? 0 : steps.scrollHeight
       } else if (!steps.childElementCount) el('p', 'No runs yet.', steps).className = 'empty'
       await showLedger()
       const [trials, evaluations] = await Promise.all([verb('trials'), verb('evaluations')])

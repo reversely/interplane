@@ -51,7 +51,8 @@ TOOLS = {
               'correction against the same pipeline without it. Kinds: tracer_prior {extend_logit 0-5 '
               '(hysteresis), min_fragment_nm 0-20000 (minimum size)}; retrain {sbf_planes: [] or ["0031"]} '
               '(retrain every fold with the expert-drawn SBF-SEM plane added; takes several minutes). '
-              'Budgeted; every trial is a headed ledger record.',
+              'evidence cites what set the values: "sbf", a field such as "sbf.fragment_floor", or an earlier '
+              'trial id. Budgeted; every trial is a headed ledger record.',
               _obj({'kind': {'enum': ['tracer_prior', 'retrain']}, 'params': {'type': 'object'}, 'rationale': S,
                     'parent': S, 'evidence': IDS}, ['kind', 'params', 'rationale'])),
     'trials': ('All trials so far with their headers and per-fold training results.', _obj({})),

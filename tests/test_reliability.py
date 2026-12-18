@@ -102,3 +102,14 @@ def test_unexpected_faults_answer_the_call_and_are_recorded(tmp_path, monkeypatc
     reply = mcp_server.handle(h, dict(jsonrpc='2.0', id=7, method='tools/call', params=dict(name='trials', arguments={})))
     assert reply['id'] == 7 and reply['result']['isError'] and 'fault' in reply['result']['content'][0]['text']
     assert [e['verb'] for e in h.ledger.feed(0)] == ['fault']
+
+
+def test_trials_may_cite_evidence_fields_and_earlier_trials(model):
+    model.ledger.put('evidence', 'sbf', dict(id='sbf', fragment_floor={'floor_nm': 476.0}))
+    with pytest.raises(HarnessError, match='No evidence'):
+        model.trial(kind='tracer_prior', params={'min_fragment_nm': 300}, rationale='unknown citation',
+                    evidence=['sbf.nothing'])
+    first = model.trial(kind='tracer_prior', params={'min_fragment_nm': 476}, rationale='floor from SBF-SEM runs',
+                        evidence=['sbf.fragment_floor'])
+    model.trial(kind='tracer_prior', params={'min_fragment_nm': 400}, rationale='a little below the floor',
+                evidence=[first['id']])

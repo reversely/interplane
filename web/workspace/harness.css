@@ -87,3 +87,5 @@
 #studyView .events small { grid-column: 2 / 4; color: var(--muted); }
 #studyView .events .by-model strong { color: #b5acff; } #studyView .events .by-harness strong { color: var(--pos); } #studyView .events .by-researcher strong { color: var(--amber); }
 #studyView .trials[hidden] { display: none; }
+#studyView .step summary { flex-wrap: wrap; }
+#studyView .step .refusal { flex-basis: 100%; font-size: 12px; line-height: 1.45; color: #ffb3c4; }
