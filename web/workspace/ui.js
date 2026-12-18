@@ -88,7 +88,7 @@ export function upload() {
     submit.textContent = 'Reading pixels…'
     try {
       const data = await api('/api/collections', new FormData(form))
-      location.assign('/?collection='+data.id)
+      location.assign('/microscopy?collection='+data.id)
     } catch (error) {
       form.querySelector('.error').textContent = error.message
       submit.disabled = false

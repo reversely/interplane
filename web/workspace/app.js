@@ -1,9 +1,12 @@
 import {$, api, el, icon, metadata, notify, panel, tones, upload} from './ui.js'
 import {Viewer, viewport, tileUrl} from './viewer.js'
-import {Workbench, results, button, selection, describe} from './workbench.js'
-import {inspectNative} from './native.js'
+import {button, selection, describe} from './plots.js'
+import {inspectHarness, studyView} from './harness.js'
 import {profiles} from './profiles.js'
-import {prediction} from './prediction.js'
+
+// Gap-era join runs (intervals, patches, virtual sections) are archived; the harness replaces them.
+const results = () => ({sources:[],targets:[],summaries:[],predictions:{}})
+const inspectNative = ctx => inspectHarness(ctx)
 
 const params = new URLSearchParams(location.search)
 const client = localStorage.nomadBrowser ||= crypto.randomUUID()
@@ -101,7 +104,7 @@ async function historyPanel() {
     el('summary','r'+item.revision+' · '+new Date(item.created).toLocaleString(),row)
     if (item.authored) el('p',item.authored,row)
     const link = el('a','Open saved view',row)
-    link.href = '/?collection='+key+'&revision='+item.revision
+    link.href = '/microscopy?collection='+key+'&revision='+item.revision
     el('button','Export JSON',row).onclick = () => location.assign(url('/revision/'+item.revision+'?export'))
     row.open = item === data.history[0]
   }
@@ -260,7 +263,7 @@ function updateURL() {
     const id = mode === 'serial' ? state.patch : state.interval
     if (id) q.set('observation',id)
   }
-  history.replaceState({},'', '/?'+q)
+  history.replaceState({},'', '/microscopy?'+q)
 }
 
 function navigate(mode, name, id) {
@@ -400,16 +403,13 @@ function layout() {
   const mode = current()
   for (const b of $('modes').children) pressed(b,b.id === mode)
   $('object').textContent = state.active || ''
-  $('library').hidden = mode === 'virtual' || mode === 'prediction' || !!state.active
-  $('conditional').hidden = mode !== 'prediction'
-  if (mode!=='prediction') $('conditional').replaceChildren()
-  $('nativeView').hidden = !state.active
-  $('bench').hidden = mode !== 'virtual'
-  if (mode === 'prediction') {
-    cleanup = prediction(context())
+  $('library').hidden = !!state.active || mode === 'study'
+  $('studyView').hidden = mode !== 'study'
+  if (mode === 'study') {
+    cleanup = studyView(context())
     return
   }
-  if (mode === 'virtual') return bench.open(context())
+  $('nativeView').hidden = !state.active
   if (!state.active) return showLibrary(mode)
   $('tabs').replaceChildren()
   $('viewers').replaceChildren()
@@ -772,7 +772,7 @@ async function open() {
     return
   }
   for (const c of collections) $('collections').add(new Option(c.title,c.id))
-  $('collections').onchange = () => location.assign('/?collection='+$('collections').value)
+  $('collections').onchange = () => location.assign('/microscopy?collection='+$('collections').value)
   key = params.get('collection') || localStorage.microscopyProject || collections[0].id
   if (!collections.some(c => c.id === key)) {
     $('collections').selectedIndex = -1
@@ -792,11 +792,10 @@ async function open() {
   const local = JSON.parse(localStorage.getItem(draftKey))
   const draft = local?.state?.version===3 && (!data.draft || local.stamp >= data.draft.stamp) ? local : data.draft
   state = initial()
-  bench = new Workbench()
+  bench = {detach(){}, open(){}, progress(){}, selectTarget(){}, selectTrial(){}}
   document.querySelector('main').hidden = false
   for (const b of $('modes').children) b.onclick = () => navigate(b.id)
-  $('commission').onclick = () => commission()
-  $('execution').onclick = showRun
+  $('commission').onclick = () => navigate('study')
   try {
     if (params.has('revision')) {
       revision = Number(params.get('revision'))
@@ -813,7 +812,7 @@ async function open() {
     }
     if (state.version !== 3) throw Error('Obsolete view')
     single = Boolean(state.single)
-    latest = await api(jobURL())
+    latest = {}
     const batch = params.get('batch') || state.batch
     if (batch && batch!==state.batch) {
       state.cut=null
@@ -821,11 +820,10 @@ async function open() {
       state.pins={}
       state.patch=state.interval=null
     }
-    job = !batch || latest.id === batch ? latest : await api(jobURL(batch))
-    state.batch = job.id
-    progress()
+    job = {}
+    state.batch = undefined
     const mode = params.get('view')
-    if (mode && !['virtual','tem','serial','prediction'].includes(mode)) throw Error('Unknown view')
+    if (mode && !['tem','serial','study'].includes(mode)) throw Error('Unknown view')
     if (mode==='prediction') {
       if (params.has('study')) {
         state.study=params.get('study')
@@ -857,9 +855,8 @@ async function open() {
     layout()
     status(dirty ? 'Draft restored' : '')
   } catch(e) {
-    job = latest
+    job = {}
     state = initial()
-    progress()
     unavailable(e.message)
   }
 }

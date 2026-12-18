@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>INTERPLANE · Research dashboard</title>
+  <link rel="icon" href="/interplane.svg">
+  <link rel="stylesheet" href="/dashboard/overview.css">
+  <link rel="stylesheet" href="/dashboard/harness.css">
+  <script type="module" src="/dashboard/dashboard.js"></script>
+</head>
+<body>
+<!-- Adapted from the original research dashboard (overview.original.html): same layout and classes,
+     bound to the interplane harness ledger instead of the archived trial and cycle records. -->
+<header><div class="shell top">
+  <a class="brand" href="/">INTERPLANE</a>
+  <nav class="site-nav" aria-label="Main navigation"><a href="/" aria-current="page">Dashboard</a><a href="#contract">Contract</a><a href="#experiments">Experiments</a><a href="#worklog">Worklog</a><a href="/microscopy?view=study">Run the loop</a><a class="microscopy" href="/microscopy">Microscopy ↗</a></nav>
+  <small id="connection" role="status">Connecting</small>
+</div></header>
+<main class="shell">
+  <div id="alert" role="alert" hidden></div>
+  <section id="overview">
+    <div class="dashboard-heading">
+      <div>
+        <h1>Does a 3D explanation from SBF-SEM improve basal-lamina segmentation in TEM?</h1>
+        <p>An agent notices a basal-lamina appearance in TEM, explains it with registered SBF-SEM planes, and returns a numeric rule to 2D. The harness, not the agent, scores the rule against the same segmentation with the rule off.</p>
+      </div>
+      <div class="study-links"><a href="/microscopy?view=study">Run the loop →</a><a href="/presentation/">Open presentation →</a><a href="#contract">Read the contract →</a><a href="#worklog">Review the ledger →</a></div>
+    </div>
+    <section class="image-shelf" aria-labelledby="images-heading">
+      <div class="image-shelf-header">
+        <h2 id="images-heading">Basal lamina localization</h2>
+        <div class="image-shelf-controls">
+          <label>Field <select id="imageField" aria-label="Preview field"></select></label>
+          <a id="openField" href="/microscopy">Open in microscopy</a>
+        </div>
+      </div>
+      <div class="image-results">
+        <p id="imageShelfStatus" role="status">Loading results</p>
+        <div id="fixedSummary" class="fixed-summary" hidden></div>
+        <div id="imagePreviews" class="image-previews" hidden></div>
+      </div>
+    </section>
+    <section class="workboard" aria-labelledby="work-heading">
+      <h2 id="work-heading">Activity and outputs</h2>
+      <div class="work-filters" id="workFilters" role="group" aria-label="Filter activity">
+        <button type="button" data-view="recent" aria-pressed="true">Recent</button>
+        <button type="button" data-view="active" aria-pressed="false"><strong id="activeCount">&mdash;</strong>In progress</button>
+        <button type="button" data-view="attention" aria-pressed="false"><strong id="attentionCount">&mdash;</strong>Needs attention</button>
+        <button type="button" data-view="outputs" aria-pressed="false"><strong id="outputCount">&mdash;</strong>Outputs</button>
+      </div>
+      <div id="workLanes" class="work-lanes">
+        <section aria-labelledby="current-heading">
+          <h3 id="current-heading">Current work</h3>
+          <p id="currentBreakdown"></p>
+          <ul id="currentWork" class="work-rows"></ul>
+        </section>
+        <section aria-labelledby="outputs-heading">
+          <h3 id="outputs-heading">Latest outputs</h3>
+          <ul id="recentOutputs" class="work-rows"></ul>
+        </section>
+      </div>
+    </section>
+  </section>
+
+  <section id="experiments" class="harness-section">
+    <h2>Experiments</h2>
+    <p>Every trial is a headed ledger record: rule, parameters, rationale, parent trial, model hashes, fields per fold and commit. Trials read training regions only.</p>
+    <div class="panel table-wrap" id="trialTable"></div>
+    <h3>Matched comparisons · held-out</h3>
+    <p>Rule against the control (same joint model, same threshold, rule off). Five regions with equal weight; each averages its fields.</p>
+    <div class="panel table-wrap" id="matched"></div>
+  </section>
+
+  <section id="contract" class="harness-section">
+    <h2>Harness contract</h2>
+    <p>One verb set for the researcher and the model, enforced by role. The same verbs are served over MCP (model) and HTTP (this page).</p>
+    <div id="contractTable" class="panel table-wrap"></div>
+    <div id="bounds" class="panel"></div>
+  </section>
+
+  <section id="worklog" class="harness-section">
+    <h2>Worklog · ledger</h2>
+    <p>Append-only and hash-chained. Each row is one verb call by the researcher, the model or the harness.</p>
+    <div id="ledgerRows" class="panel"></div>
+  </section>
+  <dialog id="outputDialog" aria-labelledby="outputTitle">
+    <form method="dialog"><button>Close</button></form>
+    <h2 id="outputTitle"></h2>
+    <pre id="outputText"></pre>
+  </dialog>
+  <footer>Agreement with the supplied drawings. Refreshes every 3 seconds while an agent runs.</footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>INTERPLANE · Research dashboard</title>
+  <link rel="icon" href="/interplane.svg">
+  <link rel="stylesheet" href="/overview.css">
+  <script src="/overview.js" defer></script>
+</head>
+<body>
+<header><div class="shell top">
+  <a class="brand" href="/">INTERPLANE</a>
+  <nav class="site-nav" aria-label="Main navigation"><a href="/">Dashboard</a><a href="/method">Method</a><a href="/challenge">Challenge</a><a href="/research">Research map</a><a href="/monitor">Run monitor</a><a href="/journal">Worklog</a><a class="microscopy" href="/microscopy">Microscopy ↗</a></nav>
+  <small id="connection" role="status">Connecting</small>
+</div></header>
+<main class="shell">
+  <div id="alert" role="alert" hidden></div>
+  <section id="overview">
+    <div class="dashboard-heading">
+      <div>
+        <h1>Automated basement membrane segmentation and cross-modal morphometry through virtual sectioning.</h1>
+        <p>Can AI learn how basement membrane morphology is expressed across different electron microscopy techniques, and use that relationship to improve the automated quantification and discovery of structural variations?</p>
+      </div>
+      <div class="study-links"><a href="http://127.0.0.1:8767/?workspace=reconstruction">3D reconstruction ↗</a><a href="/presentation">Open presentation →</a><a href="/method">Read the method →</a><a href="/method/evidence">Review the evidence →</a></div>
+    </div>
+    <section class="image-shelf" aria-labelledby="images-heading">
+      <div class="image-shelf-header">
+        <h2 id="images-heading">Basal lamina localization</h2>
+        <div class="image-shelf-controls">
+          <label>Field <select id="imageField" aria-label="Preview field" disabled></select></label>
+          <a id="openOverlap" href="/research?area=context&amp;thread=overlap#fields">Compare overlap fields</a>
+          <a id="openProfiles" hidden>Compare profile placement</a>
+        </div>
+      </div>
+      <div class="image-results">
+        <p id="imageShelfStatus" role="status">Loading image results</p>
+        <div id="fixedSummary" class="fixed-summary" hidden></div>
+        <div id="imagePreviews" class="image-previews" hidden></div>
+      </div>
+    </section>
+    <section class="workboard" aria-labelledby="work-heading">
+      <h2 id="work-heading">Activity and outputs</h2>
+      <div class="work-filters" id="workFilters" role="group" aria-label="Filter activity">
+        <button type="button" data-view="recent" aria-pressed="true">Recent</button>
+        <button type="button" data-view="active" aria-pressed="false"><strong id="activeCount">&mdash;</strong>In progress</button>
+        <button type="button" data-view="attention" aria-pressed="false"><strong id="attentionCount">&mdash;</strong>Needs attention</button>
+        <button type="button" data-view="outputs" aria-pressed="false"><strong id="outputCount">&mdash;</strong>Outputs</button>
+        <button type="button" data-view="history" aria-pressed="false">Activity history</button>
+      </div>
+      <p id="verification" role="status">Verifying research results and previous attempts…</p>
+      <div id="workLanes" class="work-lanes" hidden>
+        <section aria-labelledby="current-heading">
+          <h3 id="current-heading">Current work</h3>
+          <p id="currentBreakdown"></p>
+          <ul id="currentWork" class="work-rows"></ul>
+          <p id="currentEmpty" hidden>Nothing is running or needs attention.</p>
+        </section>
+        <section aria-labelledby="outputs-heading">
+          <h3 id="outputs-heading">Latest outputs</h3>
+          <ul id="recentOutputs" class="work-rows"></ul>
+          <p id="outputsEmpty" hidden>No outputs are available yet.</p>
+        </section>
+      </div>
+      <div id="workTable" hidden>
+        <div class="work-columns" aria-hidden="true"><span>Work</span><span>Status</span><span>Output</span></div>
+        <ul id="workRows" class="work-rows"></ul>
+      </div>
+      <p id="workEmpty" role="status">Loading workspace activity</p>
+      <p id="agentUnavailable" hidden>Agent activity is unavailable on this host.</p>
+    </section>
+    <dialog id="outputDialog" aria-labelledby="outputTitle">
+      <form method="dialog"><button>Close</button></form>
+      <h2 id="outputTitle"></h2>
+      <pre id="outputText"></pre>
+    </dialog>
+  </section>
+  <section id="journal" hidden>
+    <h1>Research worklog</h1>
+    <p>Filter by hypothesis or stage. Entries run from oldest to newest in Toronto time.</p>
+    <div class="journal-layout">
+      <aside id="worklogIndex" aria-label="Hypotheses by research area"></aside>
+      <div class="journal-reader">
+        <div id="entryTools">
+          <div class="tools">
+            <input type="search" id="filter" placeholder="Find a method, field or decision" aria-label="Search the worklog">
+            <select id="topic" aria-label="Filter by hypothesis"><option value="">All hypotheses</option></select>
+            <select id="stage" aria-label="Filter by stage"><option value="">All stages</option></select>
+            <button id="clear">Clear filters</button>
+          </div>
+          <div class="journal-toolbar">
+            <div id="selectedTopic"></div>
+            <div><small id="total" role="status"></small><button id="expand">Expand all</button></div>
+          </div>
+        </div>
+        <div id="entries"></div>
+      </div>
+    </div>
+  </section>
+  <footer><a href="/method/literature">Literature</a> · <a href="/challenge">Challenge brief</a> · <a href="/monitor#inspection">Image inspection</a></footer>
+</main>
+</body>
+</html>

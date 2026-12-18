@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>INTERPLANE · Microscopy</title>
 <link rel="stylesheet" href="/assets/style.css">
-<link rel="stylesheet" href="/assets/prediction.css">
+<link rel="stylesheet" href="/assets/harness.css">
 <script type="module" src="/assets/app.js"></script>
 </head>
 <body>
@@ -13,7 +13,8 @@
   <div class="brand"><span class="mark"><i></i><i></i><i></i></span>INTERPLANE</div>
   <div class="source"><select id="collections" aria-label="Collection"></select></div>
   <nav>
-    <a class="reconstruction" href="http://127.0.0.1:8767/?workspace=reconstruction">Reconstruction ↗</a>
+    <a href="/">Dashboard</a>
+    <a href="/presentation/">Presentation ↗</a>
     <button id="import" data-i="plus">Import</button>
     <button id="validate" data-i="check">Validation</button>
     <button id="history" data-i="clock">History</button>
@@ -26,18 +27,15 @@
       <button id="collection" data-i="columns">Collection</button>
       <button id="tem">TEM</button>
       <button id="serial">SBF-SEM</button>
-      <button id="prediction">Conditional prediction</button>
-      <button id="virtual" data-i="layers">Virtual sectioning</button>
+      <button id="study" data-i="check">Study</button>
     </div>
     <div class="actions">
       <span id="object"></span>
-      <button id="execution" data-i="clock"></button>
-      <button id="commission" class="primary">Run morphology analysis</button>
+      <button id="commission" class="primary">Run the 2D → 3D → 2D loop</button>
     </div>
   </section>
   <section id="library"></section>
-  <section id="conditional" hidden></section>
-  <section id="bench" hidden></section>
+  <section id="studyView" hidden></section>
   <section id="nativeView" hidden>
   <div class="row" id="objects"></div>
   <div class="row" id="viewActions">
