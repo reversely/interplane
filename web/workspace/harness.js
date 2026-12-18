@@ -36,19 +36,19 @@ export function inspectHarness(ctx) {
       const img = new Image()
       overlays.set(v.record.name, img)
       $('status').textContent = 'Segmenting ' + v.record.name + '…'
-      img.onload = () => { if (!dead) { $('status').textContent = ''; v.invalidate() } }
+      img.onload = () => { if (!dead) { $('status').textContent = ''; img.dataset.ready = '1'; document.body.dataset.overlay = want; v.invalidate() } }
       img.onerror = () => { if (!dead) notify('Segmentation unavailable · ' + v.record.name) }
       img.src = want
     }
   }
   toggle(bar, 'Pixels', layers.pixels !== false, v => { layers.pixels = v; state.raw = false; invalidate() })
   if (tem.length) {
-    toggle(bar, 'Segmentation', !!layers.segmentation, v => { layers.segmentation = v; state.raw = false; load(); invalidate() })
+    const segCheck = toggle(bar, 'Segmentation', !!layers.segmentation, v => { layers.segmentation = v; state.raw = false; load(); invalidate() })
     verb('trials').then(trials => {
       if (dead || !trials.length) return
       const pick = selection(bar, 'Correction', trials.map(t => ({id: t.id, name: `Trial ${t.number} · ${correctionName(t.header.kind, t.header.params)}`})),
         state.trial, 'None')
-      pick.onchange = () => { state.trial = pick.value || null; layers.segmentation = true; load(); invalidate() }
+      pick.onchange = () => { state.trial = pick.value || null; layers.segmentation = segCheck.checked = true; load(); invalidate() }
       swatches(bar, [['Mask', '#ffaa00'], ['Added', '#5af0a0'], ['Removed', '#ff5a78']])
     }).catch(() => {})
   }
@@ -109,7 +109,7 @@ function outcome(verbName, text) {
   return ''
 }
 
-const verdict = t => t.worst_fold_dice_change > 0 ? 'Kept' : 'Rejected'
+const verdict = (t, submitted) => submitted.has(t.id) ? 'Submitted' : t.worst_fold_dice_change > 0 ? 'Passes' : 'Fails'
 
 export function studyView(ctx) {
   const {state, navigate} = ctx
@@ -237,6 +237,7 @@ export function studyView(ctx) {
     trialBox.replaceChildren()
     if (!trials.length && !progressNote) { el('p', 'No trials yet', trialBox).className = 'empty' }
     const top = Math.max(0.005, ...trials.map(t => Math.abs(t.mean_dice_change)), ...trials.map(t => Math.abs(t.worst_fold_dice_change)))
+    const submitted = new Set(evaluations.map(e => e.trial))
     const grid = el('div', '', trialBox)
     grid.className = 'trials'
     grid.hidden = !trials.length
@@ -255,8 +256,11 @@ export function studyView(ctx) {
       b.style.width = (50 * Math.abs(t.worst_fold_dice_change) / top) + '%'
       b.className = tone(t.worst_fold_dice_change)
       el('em', pp(t.worst_fold_dice_change), worst).className = tone(t.worst_fold_dice_change)
-      const v = el('span', verdict(t), grid)
-      v.className = 'verdict ' + verdict(t).toLowerCase()
+      const word = verdict(t, submitted)
+      const v = el('span', word, grid)
+      v.className = 'verdict ' + word.toLowerCase()
+      v.title = word === 'Fails' ? 'At least one region got worse; the harness will not score it held-out'
+        : word === 'Passes' ? 'Every region improved on training; eligible for held-out scoring' : 'Frozen and scored once on held-out regions'
     }
     if (progressNote) {
       const live = el('div', '', trialBox)
