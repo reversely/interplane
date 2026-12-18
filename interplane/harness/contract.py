@@ -177,17 +177,22 @@ class Harness:
         if t is None:
             raise HarnessError(f'No trial {trial}')
         h = t['header']
+        spent = len(self.ledger.all('evaluation'))
+        limit = self.bounds['study']['held_out_submissions']
         for prior in self.ledger.all('evaluation'):
             if prior['header']['rule_sha256'] == h['rule_sha256']:
-                return dict(prior, reused=True)
-        spent = len(self.ledger.all('evaluation'))
-        if spent >= self.bounds['study']['held_out_submissions']:
+                self.ledger.event(self.actor, 'submit_rule', dict(trial=trial, reused=prior['id']))
+                return dict(prior, reused=True, submissions=dict(used=spent, of=limit),
+                            note='This rule digest was already scored; the stored score is returned and no '
+                                 'submission is spent.')
+        if spent >= limit:
             raise HarnessError('Held-out submissions are spent; the researcher must approve another')
         rule = dict(id=self.ledger.new_id('rule'), case_id=None, kind=h['kind'], params=h['params'],
                     trial=trial, rationale=rationale, actor=self.actor)
         self.ledger.put('rule', rule['id'], rule)
         result = evaluator.evaluate(self.ledger, rule, self.bounds)
-        result.update(trial=trial, training_mean_dice_change=t['mean_dice_change'])
+        result.update(trial=trial, training_mean_dice_change=t['mean_dice_change'],
+                      submissions=dict(used=spent + 1, of=limit))
         self.ledger.put('evaluation', result['id'], result)
         self.ledger.event('harness', 'evaluated', dict(rule=rule['id'], evaluation=result['id'],
                                                        dice_change=result['dice_change']))

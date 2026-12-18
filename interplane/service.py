@@ -138,7 +138,8 @@ def create_app(harness=None, root=WORKSPACE):
         from . import agentrun
         args = request.get_json(silent=True) or {}
         try:
-            return jsonify(result=agentrun.start(trials=int(args.get('trials', 8)), model=args.get('model')))
+            return jsonify(result=agentrun.start(args.get('question'), trials=int(args.get('trials', 8)),
+                                                 model=args.get('model')))
         except RuntimeError as e:
             raise HarnessError(str(e)) from None
 
@@ -172,6 +173,10 @@ def create_app(harness=None, root=WORKSPACE):
         else:
             outline = base & ~ndimage.binary_erosion(base)
         rgba[outline] = (255, 170, 0, 255)
+        stroke = min(max(int(request.args.get('stroke', 0)), 0), 8)   # display only: thicken for small previews
+        if stroke:
+            grown = ndimage.grey_dilation(rgba, size=(2 * stroke + 1, 2 * stroke + 1, 1))
+            rgba = np.where(rgba[..., 3:] > 0, rgba, grown)
         stream = io.BytesIO()
         Image.fromarray(rgba, 'RGBA').save(stream, 'PNG', compress_level=1)
         return stream.getvalue(), 200, {'Content-Type': 'image/png', 'X-Segmentation': model}

@@ -14,38 +14,41 @@ import uuid
 from .paths import ROOT, RUNS
 
 FOLDER = RUNS / 'agent'
-BRIEF = """You are the model in the interplane harness for basal-lamina segmentation in human-lung TEM.
-Goal: improve held-out segmentation with one numeric rule justified by SBF-SEM 3D evidence.
-Work only through the interplane tools. Before each call, say in one sentence why.
-1. Call vocabulary, then evidence. State what the 3D evidence implies for a 2D segmentation rule.
-2. Hill-climb with trial (training regions only; at most {trials} trials). Start from the evidence,
-   change one parameter at a time, and give each trial a rationale and the parent trial id.
-   Prefer rules that help the worst fold, not only the mean.
-3. Submit the best trial once with submit_rule. Report the held-out change against the control,
-   including any region that got worse, in at most five sentences."""
+BRIEF = """You are the model role in the interplane harness: human-lung basal lamina, TEM fields
+(2D) and a registered SBF-SEM stack (3D). A researcher asks:
+
+{question}
+
+Work only through the interplane tools; the harness measures and scores, you decide what to ask
+it. You may use at most {trials} trials. Before each call, say in one sentence why. End with an
+answer of at most five sentences that separates what the harness measured from your
+interpretation, and says what remains unknown."""
 
 _lock = threading.Lock()
 _active = {}
 
 
-def start(trials=8, max_turns=40, model=None):
+def start(question, trials=8, max_turns=40, model=None):
     with _lock:
         if any(p.poll() is None for p in _active.values()):
             raise RuntimeError('An agent run is already active')
         exe = shutil.which('claude')
+        question = ' '.join(str(question or '').split())
+        if not 10 <= len(question) <= 600:
+            raise RuntimeError('Ask a question of 10-600 characters')
         if not exe:
             raise RuntimeError('Claude Code CLI not found on PATH')
         run = 'run-' + uuid.uuid4().hex[:10]
         FOLDER.mkdir(parents=True, exist_ok=True)
         log = (FOLDER / f'{run}.jsonl').open('w', encoding='utf-8')
-        cmd = [exe, '-p', BRIEF.format(trials=trials), '--mcp-config', str(ROOT / '.mcp.json'),
+        cmd = [exe, '-p', BRIEF.format(question=question, trials=trials), '--mcp-config', str(ROOT / '.mcp.json'),
                '--strict-mcp-config', '--allowedTools', 'mcp__interplane',
                '--disallowedTools', 'Bash,Edit,Write,Read,Glob,Grep,WebFetch,WebSearch,Agent,NotebookEdit',
                '--output-format', 'stream-json', '--verbose', '--max-turns', str(max_turns)]
         if model:
             cmd += ['--model', model]
-        meta = dict(id=run, started=time.time(), trials=trials, max_turns=max_turns, model=model,
-                    brief=BRIEF.format(trials=trials))
+        meta = dict(id=run, started=time.time(), question=question, trials=trials, max_turns=max_turns, model=model,
+                    brief=BRIEF.format(question=question, trials=trials))
         (FOLDER / f'{run}.json').write_text(json.dumps(meta, indent=1))
         _active[run] = subprocess.Popen(cmd, cwd=ROOT, stdout=log, stderr=subprocess.STDOUT,
                                         stdin=subprocess.DEVNULL)
@@ -88,10 +91,14 @@ def turns(run, after=0):
                     text = content if isinstance(content, str) else ' '.join(
                         c.get('text', '') for c in content or [] if isinstance(c, dict))
                     items.append(dict(kind='result', id=block['tool_use_id'], error=bool(block.get('is_error')),
-                                      text=text[:1200]))
+                                      text=text[:40000]))
         elif kind == 'result':
+            final = (msg.get('result') or '').strip()
+            if items and items[-1]['kind'] == 'say' and items[-1]['text'].strip() == final:
+                items.pop()                       # the closing message is shown once, as the report
             items.append(dict(kind='end', text=msg.get('result', ''), turns=msg.get('num_turns'),
                               cost_usd=msg.get('total_cost_usd'), seconds=(msg.get('duration_ms') or 0) / 1000))
     proc = _active.get(run)
-    return dict(run=run, state='running' if proc and proc.poll() is None else 'finished',
+    meta = json.loads((FOLDER / f'{run}.json').read_text())
+    return dict(run=run, question=meta.get('question'), state='running' if proc and proc.poll() is None else 'finished',
                 items=items[after:], total=len(items))
