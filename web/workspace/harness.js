@@ -319,7 +319,7 @@ export function studyView(ctx) {
 
   const describeEvent = e => {
     const p = e.payload
-    if (e.verb === 'trial') return `${pp(p.mean_dice_change)} pp · ${correctionName(p.kind || 'tracer_prior', p.params)}`
+    if (e.verb === 'trial') return `${pp(p.mean_dice_change)} pp · ${correctionName(p.kind || ('sbf_planes' in (p.params || {}) ? 'retrain' : 'tracer_prior'), p.params)}`
     if (e.verb === 'trial_started') return `trial ${p.number} · ${correctionName(p.kind, p.params)}`
     if (e.verb === 'progress') return `${p.step}${p.detail ? ' · ' + p.detail : ''}`
     if (e.verb === 'freeze') return 'sha256 ' + p.sha256.slice(0, 12)

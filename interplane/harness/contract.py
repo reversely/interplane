@@ -174,7 +174,7 @@ class Harness:
         record = dict(id=self.ledger.new_id('trial'), number=len(done) + 1, actor=self.actor, rationale=rationale,
                       parent=parent, evidence=list(evidence), budget=dict(used=len(done) + 1, of=budget), **scored)
         self.ledger.put('trial', record['id'], record)
-        self.ledger.event(self.actor, 'trial', dict(trial=record['id'], params=scored['header']['params'],
+        self.ledger.event(self.actor, 'trial', dict(trial=record['id'], kind=kind, params=scored['header']['params'],
                                                     mean_dice_change=record['mean_dice_change']))
         return record
 

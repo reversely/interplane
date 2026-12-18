@@ -58,6 +58,7 @@ def test_trials_are_budgeted_and_announce_progress(model):
         model.trial(kind='tracer_prior', params={'min_fragment_nm': 200}, rationale='one more than allowed')
     verbs = [e['verb'] for e in model.ledger.feed(0)]
     assert verbs.count('trial_started') == 2 and 'progress' in verbs and verbs.count('trial') == 2
+    assert all(e['payload']['kind'] == 'tracer_prior' for e in model.ledger.feed(0) if e['verb'] == 'trial')
 
 
 def test_rejected_corrections_cannot_reach_held_out(model):
