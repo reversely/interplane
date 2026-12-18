@@ -1,18 +1,27 @@
-// What Next steps through: [chapter, action]. Actions animate the visual on screen.
+// What Next steps through, in narration order: [start s in media/narration.m4a, chapter, action].
+// Press P (or open #play) to play the narration and advance on these times.
 export const STEPS = [
-  ['introduction'],
-  ['tem'],
-  ['segmentation'], ['segmentation', 'focus:0'], ['segmentation', 'focus:1'], ['segmentation', 'focus:2'],
-  ['segmentation', 'focus:3'], ['segmentation'],
-  ['sbf-sem'], ['sbf-sem', 'sweep'],
-  ['interplane', 'spot:1'], ['interplane', 'spot:2'], ['interplane', 'spot:3'],
-  ['interplane', 'spot:4'], ['interplane', 'spot:5'], ['interplane', 'spot:6'], ['contract'],
-  ['run', 'reel'],
-  ['researcher', 'step:0'], ['researcher', 'step:1'],
-  ['investigation', 'step:0'], ['investigation', 'step:1'], ['investigation', 'step:2'],
-  ['investigation', 'step:3'], ['investigation', 'step:4'],
-  ['evaluation', 'grow'], ['evaluation', 'objective']
+  [0, 'introduction'],
+  [7.9, 'tem'],
+  [17.1, 'segmentation'],
+  [20.5, 'segmentation', 'focus:0'], [21.1, 'segmentation', 'focus:1'],
+  [22.1, 'segmentation', 'focus:2'], [24.6, 'segmentation', 'focus:3'],
+  [27.0, 'virtual-section', 'tilt'],
+  [35.4, 'sbf-sem'], [44.2, 'sbf-sem', 'sweep'],
+  [52.3, 'scarcity', 'step:0'], [66.1, 'scarcity', 'step:1'],
+  [73.4, 'interplane', 'spot:1'], [82.7, 'interplane', 'spot:2'], [84.9, 'interplane', 'spot:3'],
+  [87.1, 'interplane', 'spot:4'], [90.7, 'interplane', 'spot:5'], [92.9, 'interplane', 'spot:7'],
+  [97.4, 'investigation', 'step:0'], [108.4, 'investigation', 'step:1'], [114.5, 'investigation', 'step:2'],
+  [118.8, 'run', 'reel'],
+  [126.9, 'interplane', 'spot:6'],
+  [130.0, 'contract'],
+  [136.3, 'run', 'reel'],
+  [139.7, 'investigation', 'step:3'],
+  [144.4, 'evaluation', 'grow'],
+  [155.8, 'investigation', 'step:4'],
+  [165.7, 'researcher', 'step:0'], [170.1, 'researcher', 'step:1']
 ]
+export const NARRATION_END = 175.85
 
 // Highlights of the recorded run (study registry-6), as [start s, end s, caption] in the screen recording.
 export const REEL = [

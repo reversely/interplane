@@ -65,7 +65,7 @@ export function buildStudy(record, compare) {
   // The same window under three states, as the evaluator scores the field.
   if (compare) {
     $('#compare').innerHTML = compare.states.map((c, n) => `
-      <figure data-step="${[0, 2, 4][n]}"><img src="/presentation/data/compare-${c.key}.png" alt="TEM ${compare.field}, ${c.label}">
+      <figure data-step="${[0, 1, 4][n]}"><img src="/presentation/data/compare-${c.key}.png" alt="TEM ${compare.field}, ${c.label}">
         <figcaption><b>${c.label}</b><span>Dice ${(c.dice * 100).toFixed(1)}%, precision ${(c.precision * 100).toFixed(1)}%, recall ${(c.recall * 100).toFixed(1)}%</span></figcaption></figure>`).join('') +
       `<p class="compareKey">TEM ${compare.field}, region ${compare.fold}. <span class="k both">Matches drawing</span><span class="k drawing">Missed</span><span class="k model">Outside drawing</span></p>`
   }

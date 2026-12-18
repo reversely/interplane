@@ -441,3 +441,21 @@ figcaption{color:var(--muted);font-size:clamp(14px,1.08vw,18px);line-height:1.35
 .archSlide{grid-template-rows:minmax(0,1fr)!important;align-items:center}
 .arch{width:100%;height:auto}
 .archCards article{justify-content:flex-start;padding-top:4vh}
+
+/* 46 TEM fields against one SBF-SEM block of seven planes */
+.scaleSlide{display:grid!important;grid-template-columns:minmax(0,1.25fr) minmax(150px,.5fr) minmax(0,1fr);align-items:center;align-content:center;gap:3vw;min-height:0;height:100%;padding:4vh 0 6vh}
+.scaleSlide[hidden]{display:none!important}
+.scaleSlide figure{margin:0;display:grid;gap:18px;justify-items:start}
+.scaleSlide figcaption{display:flex;align-items:baseline;gap:12px;font-size:clamp(16px,1.3vw,21px);color:var(--muted)}
+.scaleSlide figcaption b{font-size:clamp(40px,4.4vw,72px);line-height:1;color:#fff;font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(8,1fr);gap:7px;width:min(100%,64vh)}
+.tiles i{aspect-ratio:1;border-radius:3px;background:linear-gradient(135deg,#5b6670,#2a333a);border:1px solid #ffffff22}
+.planes{position:relative;width:min(100%,58vh);aspect-ratio:1.25}
+.planes img{position:absolute;left:0;bottom:0;width:66%;border:1px solid #ffffff40;transform:translate(calc(var(--i)*6%),calc(var(--i)*-4.5%));box-shadow:0 6px 18px #0008}
+.goal{display:grid;justify-items:center;gap:12px;text-align:center;transition:opacity .6s}
+.goal svg{width:100%;fill:none;stroke:#85f5d2;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.goal p{margin:0;font-size:clamp(15px,1.15vw,19px);color:#e8eef0}
+.scaleSlide .pending{opacity:0}
+/* Narrated playback: hide controls for a clean recording */
+body.playing .arrows,body.playing .tools{visibility:hidden}
+body.playing{cursor:none}

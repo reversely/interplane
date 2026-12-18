@@ -1,6 +1,6 @@
 import { volume } from './volume.js'
 import { buildStudy } from './study.js'
-import { STEPS, REEL } from './script.js'
+import { STEPS, REEL, NARRATION_END } from './script.js'
 
 const $ = (selector) => document.querySelector(selector)
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)')
@@ -11,6 +11,7 @@ const chapters = [
   ['Segmentation', 'Segmentation challenges'],
   ['SBF-SEM', 'Serial block-face electron microscopy'],
   [null, 'Virtual sectioning'],
+  [null, '46 TEM fields, one SBF-SEM block'],
   ['Harness', 'Harness: an agent between two imaging modalities'],
   [null, 'Harness: contract and definitions'],
   [null, 'A recorded run'],
@@ -24,8 +25,8 @@ const challenges = [
   ['adjacent', 'Adjacent boundaries', 'Check that proposed edges follow the same band on both flanks.'],
   ['gap', 'Apparent gap', 'Preserve interruptions. A break in a drawing cannot establish an opening.']
 ]
-const sections = ['introduction', 'tem', 'segmentation', 'sbf-sem', 'virtual-section', 'interplane', 'contract', 'run', 'researcher', 'investigation', 'evaluation']
-const studies = ['interplane', 'contract', 'run', 'researcher', 'investigation', 'evaluation']
+const sections = ['introduction', 'tem', 'segmentation', 'sbf-sem', 'virtual-section', 'scarcity', 'interplane', 'contract', 'run', 'researcher', 'investigation', 'evaluation']
+const studies = ['scarcity', 'interplane', 'contract', 'run', 'researcher', 'investigation', 'evaluation']
 
 let beat = 0, cue = 0, chapter = 0, drawn = true, value = 31
 let study, renderVolume, start, request, traceStart
@@ -353,9 +354,37 @@ document.onkeydown = (e) => {
   if (e.key === 'ArrowRight') $('#forward').click()
   if (e.key === 'ArrowLeft') $('#prev').click()
   if (e.key === 'f') $('#fullscreen').click()
+  if (e.key === 'p') narration.paused ? play() : stop()
 }
 
+// Narrated playback: the recording drives the steps on the times in script.js.
+const narration = new Audio('/presentation/media/narration.m4a')
+narration.preload = 'auto'
+let follow
+function play() {
+  go(0)
+  narration.currentTime = 0
+  document.body.classList.add('playing')
+  narration.play().catch(stop)
+  const tick = () => {
+    const t = narration.currentTime
+    let i = beats.length - 1
+    while (i > 0 && beats[i].t > t) i--
+    if (i !== beat) go(i)
+    if (narration.ended || t >= NARRATION_END) return stop()
+    follow = requestAnimationFrame(tick)
+  }
+  follow = requestAnimationFrame(tick)
+}
+function stop() {
+  cancelAnimationFrame(follow)
+  narration.pause()
+  document.body.classList.remove('playing')
+}
+window.playNarration = play
+
 function openSection() {
+  if (location.hash === '#play') return
   const i = Math.max(0, sections.indexOf(location.hash.slice(1)))
   if (beats[beat].chapter !== i || !started) go(beats.findIndex(b => b.chapter === i))
 }
@@ -363,6 +392,7 @@ window.addEventListener('hashchange', openSection)
 
 async function init() {
   openSection()
+  if (location.hash === '#play') go(0)
   const data = window.embeddedStudy?.data ?? (await (await fetch('/presentation/data/study.json')).json())
   const record = window.embeddedStudy?.harness ?? (await (await fetch('/presentation/data/harness.json')).json())
   await Promise.all([
@@ -372,6 +402,7 @@ async function init() {
   study = data
   const compare = window.embeddedStudy?.compare ?? (await fetch('/presentation/data/compare.json').then((r) => r.ok ? r.json() : null))
   buildStudy(record, compare)
+  $('#tiles').innerHTML = '<i></i>'.repeat(46)
   act(beats[beat])
   sampleColumn()
   start = traceStart = performance.now()
@@ -387,7 +418,7 @@ async function init() {
 }
 
 // The steps Next moves through, with the chapter each shows and what its visual does.
-const beats = STEPS.map(([key, action = '']) => ({ chapter: sections.indexOf(key), action }))
+const beats = STEPS.map(([t, key, action = '']) => ({ t, chapter: sections.indexOf(key), action }))
 
 let timer, started = false
 function animate(from, to, ms, each) {
@@ -428,12 +459,14 @@ const SPOTS = [
   [[396, 556, 858, 158]],                                                               // science package
   [[396, 556, 858, 158], [1306, 556, 278, 80], [1306, 686, 278, 80]],                   // with Valency and NOMAD
   [[626, 356, 198, 138], [836, 356, 198, 138]],                                         // contract.py, evaluator.py
-  [[1046, 356, 188, 138], [1046, 772, 188, 110]]                                        // ledger.py, SQLite ledger
+  [[1046, 356, 188, 138], [1046, 772, 188, 110]],                                       // ledger.py, SQLite ledger
+  [[1306, 556, 278, 80]]                                                                // Valency alone
 ]
+const CARD = [0, 1, 2, 3, 4, 5, 3]
 function spotlight(n) {
   const rects = SPOTS[n - 1].map(([x, y, w, h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8"/>`).join('')
   $('#holeCuts').innerHTML = $('#holeLines').innerHTML = rects
-  document.querySelectorAll('#archSteps article').forEach((li, i) => li.classList.toggle('now', i === n - 1))
+  document.querySelectorAll('#archSteps article').forEach((li, i) => li.classList.toggle('now', i === CARD[n - 1]))
 }
 
 function act({ action, chapter: c }) {

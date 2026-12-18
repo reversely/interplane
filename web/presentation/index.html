@@ -88,6 +88,11 @@
       <label id="slider" hidden><span></span><input type="range"><output></output></label>
     </div>
   </section>
+  <section id="scarcity" class="study scaleSlide" hidden aria-label="46 TEM fields and one SBF-SEM block of seven planes">
+    <figure class="many"><div class="tiles" id="tiles"></div><figcaption><b>46</b>TEM fields</figcaption></figure>
+    <div class="goal" data-step="1" aria-label="Goal"><svg viewBox="0 0 120 40" aria-hidden="true"><path d="M114 20H8M22 8 8 20l14 12"/></svg><p>Use a few planes to improve segmentation of many fields.</p></div>
+    <figure class="few"><div class="planes"><img src="/presentation/data/25.png" alt="" style="--i:0"><img src="/presentation/data/26.png" alt="" style="--i:1"><img src="/presentation/data/27.png" alt="" style="--i:2"><img src="/presentation/data/28.png" alt="" style="--i:3"><img src="/presentation/data/29.png" alt="" style="--i:4"><img src="/presentation/data/30.png" alt="" style="--i:5"><img src="/presentation/data/31.png" alt="" style="--i:6"></div><figcaption><b>7</b>SBF-SEM planes, one block</figcaption></figure>
+  </section>
   <section id="interplane" class="study archSlide" hidden aria-label="System architecture">
     <div class="arch">
       <img src="/presentation/data/computing-dark.png" alt="Interplane system: browser, HTTP service, Claude Code, MCP server, harness package, science modules, data and external sources">
@@ -150,7 +155,7 @@
   </section>
   <section id="investigation" class="study" hidden aria-label="An experiment: artifact or short membrane">
     <div class="exp">
-      <section data-step="1">
+      <section data-step="2">
         <h2>SBF-SEM run lengths</h2>
         <p id="runsNote"></p>
         <div class="context"><canvas id="runs" aria-label="Length of each unbroken run of the drawn membrane, longest first"></canvas></div>
