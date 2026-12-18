@@ -10,85 +10,102 @@ Shereen Lee, University of British Columbia
 
 </div>
 
-<br>
+Interplane is an agent harness that enables AI models to autonomously navigate between transmission
+electron microscopy (TEM) and serial block-face scanning electron microscopy (SBF-SEM) data to
+investigate and improve automated segmentation.
 
-When researchers examine a basement membrane under a transmission electron microscope, they are
-seeing a two-dimensional representation of a three-dimensional biological structure.
+Applied to human lung tissue, Interplane enables agents to examine segmentation uncertainties,
+investigate three-dimensional membrane geometry, consult scientific literature and experimentally
+evaluate refinements to existing segmentation methods.
 
-Following that structure through an image can be difficult. It curves, becomes faint, approaches
-neighbouring cellular boundaries and occasionally contains genuine openings.
+Researchers share the experimental environment with their agents, with the ability to inspect
+observations, contribute annotations, revise interpretations and reproduce individual experiments.
 
-<p align="center"><img src="design/assets/tem-challenges.gif" width="100%" alt="Four TEM segmentation challenges: curvature, weak contrast, adjacent boundaries and an apparent gap"></p>
-
-With serial block-face scanning electron microscopy, researchers can follow these structures
-through successive layers of tissue, resolving ambiguities such as whether a faint stretch is still
-membrane, whether two adjacent bands are one boundary or two, and whether an apparent gap is a
-genuine opening or the sheet leaving the section.
-
-<p align="center"><img src="design/assets/sbf-sem.gif" width="100%" alt="Seven registered SBF-SEM planes with the traced membrane, then a virtual section tilting through the estimated surface"></p>
-
-But relating observations across imaging modalities, tracing individual structures and translating
-those observations into improvements in automated segmentation requires considerable manual
-investigation and domain expertise.
-
-## Interplane
-
-Interplane is an agent harness that allows AI models to autonomously navigate between TEM and
-SBF-SEM observations, conduct computational experiments and develop improvements to existing
-segmentation methods.
-
-<p align="center"><img src="design/assets/harness.svg" width="100%" alt="The harness: the agent examines predictions in TEM, investigates in SBF-SEM and proposes a change; the harness evaluates it independently and records every step in a ledger"></p>
-
-The agent chooses what to investigate and what to try. The harness decides how it is judged:
-changes come from a registry of documented corrections, are tested on training regions first, and
-are frozen before a single evaluation on held-out regions against the unmodified pipeline. Every
-observation, experiment and result is kept in a hash-chained ledger.
-
-## An investigation
-
-We are working with 46 transmission electron micrographs of human lung tissue and a seven-plane
-serial block-face acquisition. Starting with an existing segmentation model, Claude Opus 5.5
-examines its predictions, identifies recurring uncertainties and investigates potential
-improvements using the available microscopy data.
+The project explores how complementary imaging modalities can support more reliable quantification
+of basement membrane thickness, continuity and structural irregularities, while enabling the
+discovery of previously unrecognized morphological patterns.
 
 <p align="center"><img src="design/assets/agent-run.gif" width="100%" alt="Screen recording of an autonomous run in the Interplane workspace"></p>
 
-In this run, the agent investigates how to distinguish isolated segmentation artifacts from short,
-genuine stretches of basement membrane. It examines the distribution of annotated membrane lengths
-in the SBF-SEM acquisition, develops a candidate filtering rule and evaluates its effect on TEM
-segmentation.
+## Architecture
 
-<p align="center"><img src="design/assets/investigation-evaluation.gif" width="100%" alt="Membrane run lengths, trials and the held-out evaluation"></p>
+<p align="center"><img src="design/assets/architecture.svg" width="100%" alt="Interplane architecture"></p>
 
-On held-out regions, the frozen rule raised Dice from 48.8% to 49.4% and reduced the interruption
-error against expert drawings from 16.7 to 1.6 per 10 µm. It improved four of five regions; the
-fifth got worse, and the record shows it.
+The agent decides what to try; the harness decides how it is judged.
 
-Through Valency MCP Bond, the agent can also retrieve scientific literature to inform its
-methodology and document the basis for its decisions. Researchers can inspect individual decisions,
-contribute annotations and pursue alternative approaches alongside their agents.
+- **Closed registry.** Only corrections in [`config/corrections.json`](config/corrections.json) are accepted.
+- **Training first.** `trial` scores on training regions only, in five leave-one-region-out folds.
+- **Frozen, then held-out once.** `submit_rule` hashes the change and scores held-out regions a single time against the unmodified pipeline.
+- **Measurements, not images.** The agent never receives images or expert drawings.
+- **Everything recorded.** Every call, trial and score goes into a hash-chained SQLite ledger per study.
 
-## Objective
+## Quick start
 
-To make this process repeatable across segmentation challenges, allowing agents to exploit
-complementary imaging data to improve morphological measurements and investigate previously
-unrecognized biological structures.
-
-## Running Interplane
+Requires Python 3.13 and [uv](https://docs.astral.sh/uv/).
 
 ```sh
 uv sync --locked
-uv run python -m interplane fetch --sbf   # download and verify the source data
-uv run python -m interplane serve         # workspace and presentation at http://127.0.0.1:8788
-uv run python -m interplane mcp           # agent tools over MCP
+uv run python -m interplane fetch --sbf   # download NOMAD sources, verify SHA-256 and calibration
+uv run python -m interplane serve         # workspace and presentation on http://127.0.0.1:8788
 uv run pytest -q
 ```
 
-The presentation is at `/presentation`. Design documents are in [design/](design/), and the
-current state of the work is in [HANDOFF.md](HANDOFF.md).
+Connect any MCP client to the agent tools (see [`.mcp.json`](.mcp.json)):
+
+```sh
+uv run python -m interplane mcp           # stdio MCP server
+uv run python -m interplane tools         # print tool schemas
+```
+
+Start an autonomous Claude Code run from the study view in the workspace, or watch the narrated
+walkthrough at `/presentation`.
+
+## Agent tools
+
+| Tool | Does |
+|---|---|
+| `uncertainties` | Recurring problems of the current segmentation, from its predictions |
+| `evidence` | SBF-SEM plane registration and membrane run lengths |
+| `sbf_sites`, `follow` | Follow a drawn-plane site into neighbouring planes |
+| `corrections` | The correction registry |
+| `trial`, `trials` | Score a correction on training folds; list trials |
+| `submit_rule`, `evaluations` | Freeze a trial and score it once on held-out regions |
+| `literature` | Search public papers through Valency MCP Bond |
+| `report_discovery` | Record a pattern the registry cannot explain |
+| `feed` | Ledger events |
+
+Full schemas in [`interplane/harness/tools.py`](interplane/harness/tools.py); the contract in
+[`design/CONTRACT.md`](design/CONTRACT.md).
+
+## Example result
+
+Claude Opus 5.5 tested how to separate segmentation artifacts from short, genuine membrane. Using
+the SBF-SEM run lengths, it chose hysteresis 0.5 with a 476 nm minimum fragment size. On held-out
+regions: Dice 48.8% → 49.4%, interruption error 16.7 → 1.6 per 10 µm, 4 of 5 regions improved.
+Retraining on SBF-SEM was tried and rejected.
+
+<details>
+<summary>More from the presentation</summary>
+
+<p align="center"><img src="design/assets/tem-challenges.gif" width="100%" alt="Four TEM segmentation challenges"></p>
+<p align="center"><img src="design/assets/sbf-sem.gif" width="100%" alt="SBF-SEM planes and a virtual section"></p>
+<p align="center"><img src="design/assets/investigation-evaluation.gif" width="100%" alt="Run lengths, trials and held-out evaluation"></p>
+
+</details>
+
+## Repository
+
+```
+interplane/            service, science backends, agent runner
+interplane/harness/    contract, evaluator, ledger, MCP server
+config/                correction registry, vocabulary, verified inputs
+models/                segmentation heads
+web/                   workspace and presentation
+design/                scope, contract, decisions, demo guide
+```
 
 ## Data
 
-Human lung tissue (Os80_IIb), Charité – Universitätsmedizin Berlin, published on
-[NOMAD](https://nomad.physik.hu-berlin.de/projects/NE1mfyAZTMGXYMzBg_bhCQ/files). All images are
-analysed in their source format at native resolution.
+Human lung tissue (Os80_IIb), Charité – Universitätsmedizin Berlin, on
+[NOMAD](https://nomad.physik.hu-berlin.de/projects/NE1mfyAZTMGXYMzBg_bhCQ/files). Analysed in
+NeXus/HDF5 at native resolution.
