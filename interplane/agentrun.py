@@ -5,6 +5,7 @@ enforces the contract (roles, budgets, training-only trials, one frozen
 held-out score per rule). The stream of turns is kept for replay.
 """
 import json
+import os
 import shutil
 import subprocess
 import threading
@@ -14,44 +15,45 @@ import uuid
 from .paths import ROOT, RUNS
 
 FOLDER = RUNS / 'agent'
-BRIEF = """You are the model role in the interplane harness: human-lung basal lamina, TEM fields
-(2D) and a registered SBF-SEM stack (3D). A researcher asks:
+BRIEF = """You are the model role in the interplane harness. The data are human-lung TEM fields (2D) with
+expert drawings of the basal lamina, and a registered SBF-SEM stack (3D) with one expert-drawn plane.
 
-{question}
+Goal: make the automated basal-lamina segmentation measure the membrane more correctly (interruptions,
+continuity, thickness), using only corrections from the harness registry. The harness measures and
+scores; you decide what to try. You never see images or drawings, only measurements.
 
-Work only through the interplane tools; the harness measures and scores, you decide what to ask
-it. You may use at most {trials} trials. Before each call, say in one sentence why. End with an
-answer of at most five sentences that separates what the harness measured from your
-interpretation, and says what remains unknown."""
-
+1. Read the registry (corrections) and the SBF-SEM evidence (evidence), and the trials already run.
+2. Run at most {trials} trials. Each must use a registered correction, and its rationale must say which
+   evidence sets its values. Prefer changes that help every fold over changes that help on average.
+3. Submit at most one correction for held-out scoring (submit_rule), only if its worst fold improved.
+4. Before each call, say in one sentence why. End with a report of at most five sentences: what you kept,
+   what you rejected and why, the measured effect, and what remains unknown."""
 _lock = threading.Lock()
 _active = {}
 
 
-def start(question, trials=8, max_turns=40, model=None):
+def start(trials=6, max_turns=40, model=None):
     with _lock:
         if any(p.poll() is None for p in _active.values()):
             raise RuntimeError('An agent run is already active')
         exe = shutil.which('claude')
-        question = ' '.join(str(question or '').split())
-        if not 10 <= len(question) <= 600:
-            raise RuntimeError('Ask a question of 10-600 characters')
         if not exe:
             raise RuntimeError('Claude Code CLI not found on PATH')
         run = 'run-' + uuid.uuid4().hex[:10]
         FOLDER.mkdir(parents=True, exist_ok=True)
         log = (FOLDER / f'{run}.jsonl').open('w', encoding='utf-8')
-        cmd = [exe, '-p', BRIEF.format(question=question, trials=trials), '--mcp-config', str(ROOT / '.mcp.json'),
+        cmd = [exe, '-p', BRIEF.format(trials=trials), '--mcp-config', str(ROOT / '.mcp.json'),
                '--strict-mcp-config', '--allowedTools', 'mcp__interplane',
                '--disallowedTools', 'Bash,Edit,Write,Read,Glob,Grep,WebFetch,WebSearch,Agent,NotebookEdit',
                '--output-format', 'stream-json', '--verbose', '--max-turns', str(max_turns)]
         if model:
             cmd += ['--model', model]
-        meta = dict(id=run, started=time.time(), question=question, trials=trials, max_turns=max_turns, model=model,
-                    brief=BRIEF.format(question=question, trials=trials))
+        meta = dict(id=run, started=time.time(), trials=trials, max_turns=max_turns, model=model,
+                    brief=BRIEF.format(trials=trials))
         (FOLDER / f'{run}.json').write_text(json.dumps(meta, indent=1))
+        env = dict(os.environ, MCP_TOOL_TIMEOUT='3600000')   # retraining trials run for minutes
         _active[run] = subprocess.Popen(cmd, cwd=ROOT, stdout=log, stderr=subprocess.STDOUT,
-                                        stdin=subprocess.DEVNULL)
+                                        stdin=subprocess.DEVNULL, env=env)
         return meta
 
 

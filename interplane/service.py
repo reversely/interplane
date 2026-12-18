@@ -22,7 +22,7 @@ from PIL import Image
 from scipy import ndimage
 from werkzeug.exceptions import HTTPException
 
-from . import rules
+from . import rules, sources
 from .harness import Harness, HarnessError, NotAvailable
 from .paths import ROOT, STATE
 from .workspace import images, store
@@ -138,7 +138,7 @@ def create_app(harness=None, root=WORKSPACE):
         from . import agentrun
         args = request.get_json(silent=True) or {}
         try:
-            return jsonify(result=agentrun.start(args.get('question'), trials=int(args.get('trials', 8)),
+            return jsonify(result=agentrun.start(trials=min(max(int(args.get('trials', 6)), 1), 12),
                                                  model=args.get('model')))
         except RuntimeError as e:
             raise HarnessError(str(e)) from None
@@ -157,16 +157,24 @@ def create_app(harness=None, root=WORKSPACE):
     def overlay(key, name):
         rec = record(key, name)
         backend = app.harness.backend
-        with _lock:
-            score, threshold, pitch, model = backend.segment(rec, images.array(root, rec['array']))
-        base = score >= threshold
-        rgba = np.zeros(base.shape + (4,), np.uint8)
         trial = request.args.get('trial')
-        if trial:
-            t = app.harness.ledger.get('trial', trial)
-            if t is None:
-                abort(404)
-            ruled = rules.continuity(score, threshold, pitch, **t['header']['params'])
+        t = app.harness.ledger.get('trial', trial) if trial else None
+        if trial and t is None:
+            abort(404)
+        from .harness import evaluator
+        marked = sources.marked().get(name)
+        with _lock:
+            if t and marked:        # the field's own held-out fold, exactly as the evaluator scores it
+                ruled, base = evaluator.masks(t['header']['kind'], marked['group'], name, t['header']['params'])
+                model = f"trial {t['number']} on fold {marked['group']}"
+            else:
+                if t and t['header']['kind'] != 'tracer_prior':
+                    raise HarnessError('Retraining corrections are shown on the drawn fields only')
+                score, threshold, pitch, model = backend.segment(rec, images.array(root, rec['array']))
+                base = score >= threshold
+                ruled = rules.continuity(score, threshold, pitch, **t['header']['params']) if t else base
+        rgba = np.zeros(base.shape + (4,), np.uint8)
+        if t:
             rgba[ruled & ~base] = (90, 240, 160, 255)      # added by the rule
             rgba[base & ~ruled] = (255, 90, 120, 255)      # removed by the rule
             outline = ruled & ~ndimage.binary_erosion(ruled)
