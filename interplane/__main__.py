@@ -55,6 +55,7 @@ def main(argv=None):
     c.add_argument('arguments', nargs='?', default='{}', help='JSON object of arguments')
     sub.add_parser('pending', help='researcher: open consultations and requests')
     sub.add_parser('mcp', help='serve the model verbs over MCP (stdio)')
+    sub.add_parser('import-lung', help='register the verified NOMAD lung subset as a workspace collection')
     w = sub.add_parser('serve', help='HTTP service for the researcher interfaces')
     w.add_argument('--port', type=int, default=8788)
     o = sub.add_parser('tools', help='print model tool schemas')
@@ -79,6 +80,12 @@ def main(argv=None):
         h = Harness('researcher')
         print(json.dumps(dict(consultations=[q for q in h.ledger.all('consultation') if q['answer'] is None],
                               requests=[r for r in h.ledger.all('request') if r['decision'] is None]), indent=1))
+    elif args.command == 'import-lung':
+        from .paths import STATE
+        from .workspace import lung, store
+        root = STATE / 'workspace'
+        store.initialize(root)
+        print('Human lung collection', store.register(root, lung.lung(root)), flush=True)
     elif args.command == 'mcp':
         from .harness.mcp_server import serve
         serve()

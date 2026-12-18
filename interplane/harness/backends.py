@@ -106,6 +106,39 @@ class Backend:
         _, threshold = self._head(field)
         return self.scores(field) >= threshold
 
+    def segment(self, record, image):
+        """(logits, threshold, pitch_nm, model) for any workspace record at native size.
+
+        NOMAD fields with a held-out head use that head (never one trained on the field).
+        Any other image (uploads, unmarked fields) uses the mean logit of the five fold
+        heads and the mean of their thresholds. The encoder runs once per image (cached).
+        """
+        pitch = float(np.mean(record['pitch']))
+        name = record['name']
+        if name in sources.manifest()['fields'] and record.get('source', '').startswith('TEM_nxs'):
+            try:
+                _, threshold = self._head(name)
+                return self.scores(name), threshold, pitch, f'joint held-out head ({sources.manifest()["fields"][name]["group"]})'
+            except NotAvailable:
+                pass
+        image = np.asarray(image)
+        if image.dtype != np.uint8:
+            image = (image >> 8).astype(np.uint8)
+        path = RUNS / 'scores' / 'ensemble' / f"{record['array']}.npy"
+        folds = _models()['joint']
+        threshold = float(np.mean([r['thresholds']['overlap'] for r in folds.values()]))
+        if path.exists():
+            return np.load(path), threshold, pitch, 'joint five-fold mean'
+        from .. import encoder
+        encoder.extract(image)
+        total = np.zeros(image.shape, np.float64)
+        for rec in folds.values():
+            total += heads.overlap_scores(heads.Head.load(ROOT / rec['file'], 'tanh', 'middle'), image, pitch)
+        score = (total / len(folds)).astype(np.float32)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        np.save(path, score)
+        return score, threshold, pitch, 'joint five-fold mean'
+
     # ---------------------------------------------------------------- triage
     def triage(self, field, cfg):
         if field not in sources.manifest()['fields']:

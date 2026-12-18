@@ -15,9 +15,11 @@ RESEARCHER, MODEL = 'researcher', 'model'
 CASE_VERBS = {'fields', 'view', 'triage', 'open_case', 'classify', 'counterparts', 'choose_counterparts',
               'step', 'record_outcome', 'submit_verdict', 'propose_rule', 'consult', 'case', 'cases',
               'vocabulary', 'feed'}
+# Study verbs: the 3D evidence, headed training trials (hill climbing) and one frozen held-out score per rule.
+STUDY_VERBS = {'evidence', 'trial', 'trials', 'submit_rule', 'evaluations'}
 ROLE_VERBS = {
-    MODEL: CASE_VERBS | {'request'},
-    RESEARCHER: CASE_VERBS | {'answer', 'approve', 'decline', 'accept_term', 'close_finding', 'findings', 'inbox'},
+    MODEL: CASE_VERBS | STUDY_VERBS | {'request'},
+    RESEARCHER: CASE_VERBS | STUDY_VERBS | {'answer', 'approve', 'decline', 'accept_term', 'close_finding', 'findings', 'inbox'},
 }
 # state -> verbs that may move a case forward from it
 NEXT = {
@@ -121,6 +123,79 @@ class Harness:
         return dict(classes=self.classes(), outcomes=self.vocab['outcomes'],
                     imaging_flags=self.vocab['imaging_flags'], references=self.vocab['references'],
                     status=self.vocab['status'], bounds={k: v for k, v in self.bounds.items() if k != 'status'})
+
+    # ------------------------------------------------------------ study verbs
+    def evidence(self):
+        """SBF-SEM 3D measurements that bound rule parameters (registration, membrane run lengths)."""
+        self._allowed('evidence')
+        from .. import sbf
+        record = self.ledger.get('evidence', 'sbf')
+        if record is None:
+            budget = self.bounds['study']['fragment_length_budget']
+            record = dict(id='sbf', registration=sbf.registration(), fragment_floor=sbf.fragment_floor(budget),
+                          method='Translation-only phase correlation on 8x-binned, flattened planes (estimation '
+                                 'only); run lengths from the thinned 0031 drawing at 7 nm.')
+            self.ledger.put('evidence', 'sbf', record)
+            self.ledger.event('harness', 'evidence', dict(id='sbf', floor_nm=record['fragment_floor']['floor_nm']))
+        return record
+
+    def trial(self, kind, params, rationale, parent=None, evidence=()):
+        """Score a candidate rule on training fields only. Every trial is a headed ledger record."""
+        self._allowed('trial')
+        from . import evaluator
+        done = self.ledger.all('trial')
+        budget = self.bounds['study']['trials']
+        if len(done) >= budget:
+            raise HarnessError(f'Trial budget of {budget} is spent; request more from the researcher')
+        if not isinstance(rationale, str) or not 10 <= len(rationale) <= 400:
+            raise HarnessError('Give a rationale of 10-400 characters')
+        if parent is not None and self.ledger.get('trial', parent) is None:
+            raise HarnessError(f'No trial {parent}')
+        for e in evidence:
+            if self.ledger.get('evidence', e) is None:
+                raise HarnessError(f'No evidence {e}')
+        problem = derivation.check_rule(kind, params)
+        if problem:
+            raise HarnessError(problem)
+        scored = evaluator.training(kind, params)
+        record = dict(id=self.ledger.new_id('trial'), number=len(done) + 1, actor=self.actor, rationale=rationale,
+                      parent=parent, evidence=list(evidence), budget=dict(used=len(done) + 1, of=budget), **scored)
+        self.ledger.put('trial', record['id'], record)
+        self.ledger.event(self.actor, 'trial', dict(trial=record['id'], params=scored['header']['params'],
+                                                    mean_dice_change=record['mean_dice_change']))
+        return record
+
+    def trials(self):
+        self._allowed('trials')
+        return sorted(self.ledger.all('trial'), key=lambda t: t['number'])
+
+    def submit_rule(self, trial, rationale):
+        """Freeze a trial's rule and score the held-out regions once (same digest is never rescored)."""
+        self._allowed('submit_rule')
+        from . import evaluator
+        t = self.ledger.get('trial', trial)
+        if t is None:
+            raise HarnessError(f'No trial {trial}')
+        h = t['header']
+        for prior in self.ledger.all('evaluation'):
+            if prior['header']['rule_sha256'] == h['rule_sha256']:
+                return dict(prior, reused=True)
+        spent = len(self.ledger.all('evaluation'))
+        if spent >= self.bounds['study']['held_out_submissions']:
+            raise HarnessError('Held-out submissions are spent; the researcher must approve another')
+        rule = dict(id=self.ledger.new_id('rule'), case_id=None, kind=h['kind'], params=h['params'],
+                    trial=trial, rationale=rationale, actor=self.actor)
+        self.ledger.put('rule', rule['id'], rule)
+        result = evaluator.evaluate(self.ledger, rule, self.bounds)
+        result.update(trial=trial, training_mean_dice_change=t['mean_dice_change'])
+        self.ledger.put('evaluation', result['id'], result)
+        self.ledger.event('harness', 'evaluated', dict(rule=rule['id'], evaluation=result['id'],
+                                                       dice_change=result['dice_change']))
+        return result
+
+    def evaluations(self):
+        self._allowed('evaluations')
+        return self.ledger.all('evaluation')
 
     # ------------------------------------------------------------ case verbs
     def open_case(self, site):

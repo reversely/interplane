@@ -42,6 +42,18 @@ TOOLS = {
     'case': ('Current case record with steps, consultations and requests.', _obj({'case': S}, ['case'])),
     'cases': ('List cases, optionally by state.', _obj({'state': S})),
     'feed': ('Ledger events after a sequence number.', _obj({'since': {'type': 'integer'}})),
+    'evidence': ('SBF-SEM 3D evidence: consecutive-plane registration and the run lengths of the drawn basal '
+                 'lamina in plane 0031, with the fragment-length floor they imply.', _obj({})),
+    'trial': ('Score a candidate segmentation rule on TRAINING regions only (five leave-one-region-out folds), '
+              'rule against rule off. tracer_prior params: extend_logit (0-5; hysteresis: weaker pixels '
+              'connected to the mask join it) and min_fragment_nm (0-20000; drop shorter segments). Budgeted; '
+              'every trial is a headed ledger record.',
+              _obj({'kind': {'enum': ['tracer_prior']}, 'params': {'type': 'object'}, 'rationale': S,
+                    'parent': S, 'evidence': IDS}, ['kind', 'params', 'rationale'])),
+    'trials': ('All trials so far with their headers and per-fold training results.', _obj({})),
+    'submit_rule': ('Freeze one trial and have the harness score the HELD-OUT regions once against the control. '
+                    'Two submissions per study.', _obj({'trial': S, 'rationale': S}, ['trial', 'rationale'])),
+    'evaluations': ('Held-out evaluations so far.', _obj({})),
 }
 
 
